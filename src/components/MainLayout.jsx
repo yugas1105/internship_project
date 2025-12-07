@@ -98,7 +98,7 @@ const MainLayout = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  let { userData } = useSelector((state) => state);
+  let { userData } = useSelector((state) => state.user);
 
   const handleDrawerOpen = () => {
     setOpen(true);
@@ -276,6 +276,7 @@ const MainLayout = () => {
                             component={Link}
                             to={childItem.path}
                             selected={location.pathname === childItem.path}
+                          
                           >
                             <ListItemIcon
                               sx={{

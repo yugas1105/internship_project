@@ -1,27 +1,25 @@
 import { Box, Button, Card, TextField, Typography } from "@mui/material";
-import axios from "axios";
 import { useDispatch } from "react-redux";
 import { loginUser } from "../reduxwork/UserSlice.jsx";
 import { useNavigate } from "react-router-dom";
+import { loginuser } from "../apiCalls/UserApi.jsx";
+import { useMutation } from "@tanstack/react-query";
+import { useAlert } from "../components/CustomAlert.jsx";
+// import Register from "./Register.jsx";
 
-// import { useNavigate } from "react-router-dom";
 
 const Login = () => {
   const dispatcher = useDispatch();
   const navigate = useNavigate();
+  const {showAlert} = useAlert();
 
-  const loginUserData = async (e) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const loginData = Object.fromEntries(formData.entries());
+  const loginMutation = useMutation({
+    mutationFn: loginuser,
+    onSuccess: (response) => {
+      const user = response.data;
+      const userRole = user.role;
 
-    try {
-      const result = await axios.post(
-        `http://localhost:5001/api/dologin`,
-        loginData
-      );
-      let { data } = result.data;
-      dispatcher(loginUser(data));
+      dispatcher(loginUser(user));
 
       const roleRoutes = {
         student: "/student",
@@ -31,13 +29,26 @@ const Login = () => {
         govt: "/govt",
       };
 
-      const redirectPath = roleRoutes[data.role] || "/";
-      navigate(redirectPath);
-    } catch (error) {
-      console.log(error.message);
-    }
+      navigate(roleRoutes[userRole] || "/govt");
+      showAlert("Login Successfull", "success");
+
+    },
+    onError: (error) => {
+      const backendMsg =
+        error?.response?.data?.message || error.message || "Login failed";
+      showAlert(backendMsg, "error");
+    },
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const loginData = Object.fromEntries(formData.entries());
+
+    loginMutation.mutate(loginData);
   };
 
+ 
   return (
     <Box
       sx={{
@@ -46,7 +57,7 @@ const Login = () => {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        backgroundColor: "#a4a6acff", // navy background
+        backgroundColor: "#bcc6e3ff", // navy background
       }}
     >
       <Card
@@ -59,7 +70,7 @@ const Login = () => {
       >
         <Box
           component="form"
-          onSubmit={loginUserData}
+          onSubmit={handleSubmit}
           sx={{
             display: "flex",
             flexDirection: "column",
@@ -119,11 +130,11 @@ const Login = () => {
               type="submit"
               variant="contained"
               sx={{
-                backgroundColor: "#014e2fff",
+                backgroundColor: "#010b4eff",
                 color: "#f4f7ffff",
                 fontWeight: "bold",
                 width: "120px",
-                "&:hover": { backgroundColor: "#FACC15" },
+                "&:hover": { backgroundColor: "#098c2aff" },
               }}
             >
               Login
@@ -132,7 +143,7 @@ const Login = () => {
 
           <Typography
             variant="caption"
-            // onClick={() => navigator("/register")}
+            onClick={() => navigate("/register")}
             sx={{
               textAlign: "center",
               color: "#0F172A",

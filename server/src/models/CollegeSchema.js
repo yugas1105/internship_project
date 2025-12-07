@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 const CollegeSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, index: true },
-    code: { type: String, required: true, index: true, unique: true }, // unique college code
+    code: { type: String, required: true, index: true, unique: true },
     address: { type: String },
     district: { type: String, index: true },
     state: { type: String, index: true },
@@ -14,7 +14,11 @@ const CollegeSchema = new mongoose.Schema(
     mouDocs: [
       {
         fileId: String,
-        uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: "user" },
+        uploadedBy: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "user",
+          default: "",
+        },
         date: Date,
       },
     ],

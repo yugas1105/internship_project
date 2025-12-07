@@ -4,6 +4,7 @@ const IndustrySchema = new mongoose.Schema(
   {
     name: { type: String, required: true, index: true },
     website: { type: String },
+    contactEmail: { type: String },
     contactPerson: { type: mongoose.Schema.Types.ObjectId, ref: 'user' },
     address: { type: String },
     verified: { type: Boolean, default: false },

@@ -48,14 +48,20 @@ import ReportsCertificates from "./pages/student/reportsandcertificates/ReportsC
 import HelpAndFAQs from "./pages/student/helpandFAQs/HelpAndFAQs.jsx";
 
 import Login from "./auth/Login.jsx";
+import Register from "./auth/Register.jsx";
+import RegisterCollege from "./auth/RegisterCollege.jsx";
+import RegisterIndustry from "./auth/RegisterIndustry.jsx";
 import { useSelector } from "react-redux";
 
 function App() {
-  let { userData, isLogin } = useSelector((state) => state);
+  let { userData, isLogin } = useSelector((state) => state.user);
   return (
     <>
       <Routes>
         <Route path="/" element={<Login />} />
+        <Route path="/register" element={<Register/>} />
+        <Route path="/registercollege" element={<RegisterCollege />} />
+        <Route path="/registerindustry" element={<RegisterIndustry />} />
 
         <Route path="/govt" element={<MainLayout />}>
           <Route
