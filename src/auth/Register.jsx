@@ -24,20 +24,21 @@ const Register = () => {
     onSuccess: (response, variables) => {
       showAlert("Registered Successfully!", "success");
 
-      const userRole = variables.role;
+        const userId = response?.data?._id;
+
+        console.log(userId);
+      const userRole = response?.data?.role;
       const Name = variables.name;
       const Phone = variables.phone;
       const Email = variables.email;
 
       if (userRole === "college") {
-        const facultyId = response?.user?._id;
         navigate("/registercollege", {
-          state: { facultyId, Name, Phone, Email },
+          state: { userId, Name, Phone, Email },
         });
       } else if (userRole === "industry") {
-        const industryId = response?.user?._id;
         navigate("/registerindustry", {
-          state: { industryId, Name, Phone, Email },
+          state: { userId, Name, Phone, Email },
         });
       } else {
         navigate("/");
@@ -215,7 +216,7 @@ const Register = () => {
               color: "#0F172A",
               cursor: "pointer",
               mt: 1,
-              "&:hover": { textDecoration: "underline", color: "#FCD34D" },
+              "&:hover": { textDecoration: "underline", color: "#6279ffff" },
             }}
           >
             Already have an account? Login here

@@ -45,6 +45,8 @@ serverApp.use("/api", notificationRouter);
 serverApp.use("/api", skillmoduleRouter);
 serverApp.use("/api", surveyRouter);
 
+serverApp.use("/Uploadimages", express.static("Uploadimages"));
+
 serverApp.listen(5001, () => {
   console.log("Server is running on port 5001");
 });

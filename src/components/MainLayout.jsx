@@ -28,6 +28,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import ExpandLess from "@mui/icons-material/ExpandLess";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline"; // For default avatar icon
+import PersonIcon from "@mui/icons-material/Person";
 import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import {
   collegeMenuItems,
@@ -70,6 +71,7 @@ const AppBarStyled = styled(AppBar, {
     duration: theme.transitions.duration.leavingScreen,
   }),
   width: `calc(100% - ${collapsedDrawerWidth}px)`, // Default width (collapsed)
+
   marginLeft: collapsedDrawerWidth,
   ...(open && {
     width: `calc(100% - ${drawerWidth}px)`,
@@ -179,7 +181,17 @@ const MainLayout = () => {
                 "aria-labelledby": "basic-button",
               }}
             >
-              <MenuItem onClick={handleAvatarClose}>
+              <MenuItem  
+              onClick={() => {
+                  navigate("profile");
+                }}>
+                <ListItemIcon>
+                  <PersonIcon fontSize="small" />
+                </ListItemIcon>
+                Profile
+              </MenuItem>
+
+              <MenuItem>
                 <ListItemIcon>
                   <SettingsIcon fontSize="small" />
                 </ListItemIcon>
@@ -187,6 +199,7 @@ const MainLayout = () => {
                   Settings
                 </ListItemText>
               </MenuItem>
+
               <MenuItem
                 onClick={() => {
                   dispatch(logoutUser());
@@ -276,7 +289,6 @@ const MainLayout = () => {
                             component={Link}
                             to={childItem.path}
                             selected={location.pathname === childItem.path}
-                          
                           >
                             <ListItemIcon
                               sx={{

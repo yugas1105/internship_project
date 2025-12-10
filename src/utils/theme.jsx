@@ -4,64 +4,70 @@ const theme = createTheme({
   palette: {
     mode: "light",
     primary: {
-      main: "#0F172A", // Dark Slate (Navbar / Buttons)
-      contrastText: "#F9FAFB",
+      main: "#0A2342",  // Arctic Navy
+      contrastText: "#FFFFFF",
     },
     secondary: {
-      main: "#FBBF24", // Amber Highlight
-      contrastText: "#111827",
+      main: "#00B8D9", // Aqua accent
+      contrastText: "#04202E",
     },
     background: {
-      default: "#F3F4F6",
-      paper: "#FFFFFF", // Sidebar / Cards
+      default: "#F6FAFB", // Clean and soft
+      paper: "#FFFFFF",
     },
     text: {
-      primary: "#0F172A",
-      secondary: "#4B5563",
+      primary: "#0A2342",
+      secondary: "#475569",
     },
-    divider: "#E5E7EB",
+    divider: "#DDE5E7",
   },
 
   typography: {
     fontFamily: "Roboto, Arial, sans-serif",
     fontWeightMedium: 600,
+    button: {
+      textTransform: "none",
+      fontWeight: 600,
+    },
   },
 
   components: {
-    // Dark AppBar
+    // 🌈 Gradient AppBar
     MuiAppBar: {
       styleOverrides: {
         colorPrimary: {
-          backgroundColor: "#0F172A",
+          background: "linear-gradient(90deg, #0A2342 0%, #0B3C5D 50%, #00B8D9 100%)",
           color: "#FFFFFF",
         },
       },
     },
 
-    // Light Sidebar
+    // 📌 Light Professional Sidebar (Related to AppBar colors)
     MuiDrawer: {
       styleOverrides: {
         paper: {
-          backgroundColor: "#FFFFFF",
-          borderRight: "1px solid #E5E7EB",
+          backgroundColor: "#E7F4F6", // Light Aqua-gray
+          color: "#0A2342",
+          borderRight: "1px solid #C7D9DB",
         },
       },
     },
 
+    // 🌟 Sidebar Active Item Highlight
     MuiListItemButton: {
       styleOverrides: {
         root: {
           borderRadius: 0,
           paddingLeft: 20,
           "&:hover": {
-            backgroundColor: "rgba(251, 191, 36, 0.08)", // Light amber hover
+            backgroundColor: "rgba(0,184,217,0.12)", // Aqua hover
           },
           "&.Mui-selected": {
-            backgroundColor: "rgba(251, 191, 36, 0.15)", // Stronger amber highlight
-            borderLeft: "4px solid #FBBF24", // Amber indicator bar
-            paddingLeft: 16, // Adjust for bar
+            backgroundColor: "rgba(0,184,217,0.22)", // Active aqua tint
+            borderLeft: "4px solid #00B8D9",
+            paddingLeft: 16,
             "&:hover": {
-              backgroundColor: "rgba(251, 191, 36, 0.20)",
+              backgroundColor: "rgba(0,184,217,0.28)",
             },
           },
         },
@@ -71,7 +77,7 @@ const theme = createTheme({
     MuiListItemIcon: {
       styleOverrides: {
         root: {
-          color: "#0F172A",
+          color: "#0A2342",
           minWidth: 40,
         },
       },
@@ -81,7 +87,26 @@ const theme = createTheme({
       styleOverrides: {
         primary: {
           fontWeight: 500,
-          color: "#0F172A",
+        },
+      },
+    },
+
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 8,
+        },
+        containedPrimary: {
+          boxShadow: "0 2px 6px rgba(10,35,66,0.35)",
+        },
+      },
+    },
+
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          borderRadius: 12,
+          boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
         },
       },
     },

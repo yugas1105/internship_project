@@ -17,7 +17,7 @@ const CollegeSchema = new mongoose.Schema(
         uploadedBy: {
           type: mongoose.Schema.Types.ObjectId,
           ref: "user",
-          default: "",
+          default: null
         },
         date: Date,
       },

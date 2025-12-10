@@ -1,14 +1,7 @@
-import {
-  Box,
-  Button,
-  Card,
-  Grid,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Card, Grid, TextField, Typography } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAlert } from "../components/CustomAlert";
-import { registerIndustry } from "../apiCalls/UserApi"; 
+import { registerIndustry } from "../apiCalls/UserApi";
 import { useMutation } from "@tanstack/react-query";
 
 const RegisterIndustry = () => {
@@ -16,7 +9,7 @@ const RegisterIndustry = () => {
   const location = useLocation();
   const { showAlert } = useAlert();
 
-  const contactPersonId = location.state?.industryId || location.state?.userId; // choose what you passed
+  const userId = location.state?.userId; // choose what you passed
   const Name = location.state?.Name || "";
   const Phone = location.state?.Phone || "";
   const Email = location.state?.Email || "";
@@ -92,14 +85,12 @@ const RegisterIndustry = () => {
       ];
     }
 
-    if (contactPersonId) {
-      reqFormData.industryContacts = {
-         contactPersonId: industryId,
-        name: Name,
-        phone: Phone,
-        email: Email,
-      };
+     if (userId) {
+      reqFormData.contactPerson = userId;
     }
+    
+     reqFormData.contactEmail = Email;
+    reqFormData.name = Name;
 
     industryMutation.mutate(reqFormData);
   };
@@ -151,11 +142,14 @@ const RegisterIndustry = () => {
 
         <Box component="form" onSubmit={handleSubmit}>
           <Grid container spacing={2.5}>
-            <Grid item size={{
+            <Grid
+              item
+              size={{
                 sm: 12,
                 md: 6,
                 lg: 4,
-              }}>
+              }}
+            >
               <TextField
                 fullWidth
                 size="small"
@@ -167,26 +161,14 @@ const RegisterIndustry = () => {
               />
             </Grid>
 
-            <Grid item size={{
+            <Grid
+              item
+              size={{
                 sm: 12,
                 md: 6,
                 lg: 4,
-              }}>
-              <TextField
-                fullWidth
-                size="small"
-                name="phone"
-                label="Contact Phone"
-                defaultValue={Phone}
-                InputProps={{ readOnly: true }}
-              />
-            </Grid>
-
-            <Grid item size={{
-                sm: 12,
-                md: 6,
-                lg: 4,
-              }}>
+              }}
+            >
               <TextField
                 fullWidth
                 size="small"
@@ -197,11 +179,14 @@ const RegisterIndustry = () => {
               />
             </Grid>
 
-            <Grid item size={{
-              sm:12,
-              md:6,
-              lg:4
-            }}>
+            <Grid
+              item
+              size={{
+                sm: 12,
+                md: 6,
+                lg: 4,
+              }}
+            >
               <TextField
                 fullWidth
                 size="small"
@@ -211,11 +196,14 @@ const RegisterIndustry = () => {
               />
             </Grid>
 
-            <Grid item size={{
-              sm:12,
-              md:6,
-              lg:4
-            }}>
+            <Grid
+              item
+              size={{
+                sm: 12,
+                md: 6,
+                lg: 4,
+              }}
+            >
               <TextField
                 fullWidth
                 size="small"
@@ -224,11 +212,14 @@ const RegisterIndustry = () => {
               />
             </Grid>
 
-            <Grid item size={{
-              sm:12,
-              md:6,
-              lg:4
-            }}>
+            <Grid
+              item
+              size={{
+                sm: 12,
+                md: 6,
+                lg: 4,
+              }}
+            >
               <TextField
                 fullWidth
                 size="small"
@@ -238,11 +229,14 @@ const RegisterIndustry = () => {
               />
             </Grid>
 
-            <Grid item size={{
-              sm:12,
-              md:6,
-              lg:4
-            }}>
+            <Grid
+              item
+              size={{
+                sm: 12,
+                md: 6,
+                lg: 4,
+              }}
+            >
               <TextField
                 fullWidth
                 size="small"
@@ -251,11 +245,14 @@ const RegisterIndustry = () => {
               />
             </Grid>
 
-            <Grid item size={{
-              sm:12,
-              md:6,
-              lg:4
-            }}>
+            <Grid
+              item
+              size={{
+                sm: 12,
+                md: 6,
+                lg: 4,
+              }}
+            >
               <TextField
                 fullWidth
                 size="small"
@@ -266,11 +263,14 @@ const RegisterIndustry = () => {
             </Grid>
 
             {/* Verification docs header */}
-            <Grid item size={{
-              sm:12,
-              md:6,
-              lg:12
-            }}>
+            <Grid
+              item
+              size={{
+                sm: 12,
+                md: 6,
+                lg: 12,
+              }}
+            >
               <Typography
                 variant="subtitle2"
                 sx={{ fontWeight: 600, color: "#374151" }}
@@ -279,11 +279,14 @@ const RegisterIndustry = () => {
               </Typography>
             </Grid>
 
-            <Grid item size={{
-              sm:12,
-              md:6,
-              lg:4
-            }}>
+            <Grid
+              item
+              size={{
+                sm: 12,
+                md: 6,
+                lg: 4,
+              }}
+            >
               <TextField
                 fullWidth
                 size="small"
@@ -292,11 +295,14 @@ const RegisterIndustry = () => {
               />
             </Grid>
 
-            <Grid item size={{
-              sm:12,
-              md:6,
-              lg:4
-            }}>
+            <Grid
+              item
+              size={{
+                sm: 12,
+                md: 6,
+                lg: 4,
+              }}
+            >
               <TextField
                 fullWidth
                 size="small"
@@ -306,11 +312,14 @@ const RegisterIndustry = () => {
               />
             </Grid>
 
-            <Grid item size={{
-              sm:12,
-              md:6,
-              lg:4
-            }}>
+            <Grid
+              item
+              size={{
+                sm: 12,
+                md: 6,
+                lg: 4,
+              }}
+            >
               <TextField
                 fullWidth
                 size="small"
@@ -376,11 +385,14 @@ const RegisterIndustry = () => {
               />
             </Grid> */}
 
-            <Grid item size={{
-              sm:12,
-              md:6,
-              lg:4
-            }}>
+            <Grid
+              item
+              size={{
+                sm: 12,
+                md: 6,
+                lg: 4,
+              }}
+            >
               <TextField
                 fullWidth
                 size="small"
@@ -427,7 +439,7 @@ const RegisterIndustry = () => {
                   backgroundColor: "#111827",
                   "&:hover": { backgroundColor: "#020617" },
                   height: 35,
-                  width: 170,
+                  width: 180,
                 }}
               >
                 {industryMutation.isLoading

@@ -149,7 +149,7 @@ const Login = () => {
               color: "#0F172A",
               cursor: "pointer",
               fontWeight: "bold",
-              "&:hover": { textDecoration: "underline", color: "#FCD34D" },
+              "&:hover": { textDecoration: "underline", color: "#6279ffff" },
             }}
           >
             Don't have an account? Register here

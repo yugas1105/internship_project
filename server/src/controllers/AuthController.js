@@ -1,4 +1,9 @@
 import { User } from "../models/UserSchema.js";
+import { Student } from "../models/StudentSchema.js";
+import { College } from "../models/CollegeSchema.js";
+import { Industry } from "../models/IndustrySchema.js";
+// import {Faculty} from "../models/Faculty.js";
+// import {Govt} from "../models/Govt.js";
 import { Auditlog } from "../models/AuditlogSchema.js";
 import { Survey } from "../models/SurveySchema.js";
 import bcrypt from "bcryptjs";
@@ -10,10 +15,11 @@ let createUser = async (req, res) => {
     let { password } = reqData;
     let saltKey = await bcrypt.genSalt(10);
     let encryptedPassword = await bcrypt.hash(password, saltKey);
-
+    let filePath = req.file ? req.file.path.replace(/\\/g, "/") : null;
     let result = await User.create({
       ...reqData,
       password: encryptedPassword,
+      profileImage: filePath,
     });
     res.status(200).json({
       data: result,
@@ -24,38 +30,65 @@ let createUser = async (req, res) => {
   }
 };
 
+const getProfileByRole = async (role, userId) => {
+  console.log(role, userId);
+  switch (role) {
+    case "student":
+      return await Student.findOne({ user: userId }); 
+    case "college":
+      return await College.findOne({ facultyContacts: userId });
+    case "industry":
+      return await Industry.findOne({ contactPerson: userId });
+    // case "faculty":
+    //   return await Faculty.findOne({ user: userId });
+    // case "govt":
+    //   return await Govt.findOne({ user: userId });
+
+    default:
+      return null;
+  }
+};
+
 let doLogin = async (req, res) => {
   let { email, password } = req.body;
+
   try {
     let logedUser = await User.findOne({ email });
-    if (logedUser) {
-      let isMatch = await bcrypt.compare(password, logedUser.password);
-      if (isMatch) {
-        res.status(200).json({
-          data: logedUser,
-          message: "Login Successful",
-        });
-      } else {
-        res.status(500).json({
-          message: "Invalid Password",
-        });
-      }
-    } else {
-      res.status(500).json({
+
+    if (!logedUser) {
+      return res.status(404).json({
         message: "User Not Found",
       });
     }
+
+    let isMatch = await bcrypt.compare(password, logedUser.password);
+    if (!isMatch) {
+      return res.status(401).json({
+        message: "Invalid Password",
+      });
+    }
+
+    const profileData = await getProfileByRole(logedUser.role, logedUser._id);
+
+    // Optional: convert to plain object before adding extra keys
+    const userObj = logedUser.toObject();
+
+    console.log(profileData);
+    return res.status(200).json({
+      data: {
+        ...userObj,
+        profileKey: profileData ? profileData.toObject() : null, 
+      },
+      message: "Login Successful",
+    });
   } catch (error) {
-    if (error.response) {
-    console.log("Status:", error.response.status);
-    console.log("Data:", error.response.data); 
-  } else if (error.request) {
-    console.log("No response received:", error.request);
-  } else {
-    console.log("Error setting up request:", error.message);
-  }
+    console.error("Login error:", error);
+    return res.status(500).json({
+      message: "Something went wrong",
+    });
   }
 };
+
 
 const fetchUser = async (req, res) => {
   try {

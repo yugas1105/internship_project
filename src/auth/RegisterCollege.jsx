@@ -17,7 +17,7 @@ const RegisterCollege = () => {
   const location = useLocation();
   const { showAlert } = useAlert();
 
-  const facultyId = location.state?.facultyId;
+  const userId = location.state?.userId;
   const Name = location.state?.Name;
   const Phone = location.state?.Phone;
   const Email = location.state?.Email;
@@ -76,19 +76,15 @@ const RegisterCollege = () => {
       ];
     }
 
-    // clean temp fields
-    delete reqFormData.mou_fileId;
-    delete reqFormData.mou_uploadedBy;
-    delete reqFormData.mou_date;
-
-    if (facultyId) {
-      reqFormData.facultyContacts = {
-        userId: facultyId,
-        name: Name,
-        phone: Phone,
-        email: Email,
-      };
+    if (userId) {
+      reqFormData.facultyContacts = userId;
     }
+
+    reqFormData.contactEmail = Email;
+    reqFormData.contactPhone = Phone;
+    reqFormData.name = Name;
+
+    console.log("Final college payload =>", reqFormData);
 
     collegeMutation.mutate(reqFormData);
   };
@@ -108,7 +104,7 @@ const RegisterCollege = () => {
       <Card
         sx={{
           width: "100%",
-          maxWidth: 1000, 
+          maxWidth: 1000,
           borderRadius: 3,
           boxShadow: "0 8px 24px rgba(15,23,42,0.18)",
           p: 4,
@@ -140,7 +136,6 @@ const RegisterCollege = () => {
 
         <Box component="form" onSubmit={handleSubmit}>
           <Grid container spacing={2.5}>
-           
             <Grid
               item
               size={{
@@ -353,7 +348,6 @@ const RegisterCollege = () => {
               />
             </Grid>
 
-           
             <Grid
               item
               size={{
@@ -391,7 +385,7 @@ const RegisterCollege = () => {
                   backgroundColor: "#111827",
                   "&:hover": { backgroundColor: "#020617" },
                   height: "35px",
-                  width: "170px",
+                  width: "180px",
                 }}
               >
                 {collegeMutation.isLoading

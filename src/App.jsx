@@ -17,6 +17,7 @@ import Internships from "./pages/industry/internships/Internships.jsx";
 import Interviews from "./pages/industry/interviews/Interviews.jsx";
 import Applicants from "./pages/industry/applicants/Applicants.jsx";
 import MyPostings from "./pages/industry/mypostings/MyPostings.jsx";
+import IndustryProfile from "./pages/industry/IndustryProfile.jsx";
 
 import CollegeDashboard from "./pages/college/CollegeDashboard.jsx";
 import ManagePostings from "./pages/college/managepostings/ManagePostings.jsx";
@@ -52,6 +53,10 @@ import Register from "./auth/Register.jsx";
 import RegisterCollege from "./auth/RegisterCollege.jsx";
 import RegisterIndustry from "./auth/RegisterIndustry.jsx";
 import { useSelector } from "react-redux";
+import CollegeProfile from "./pages/college/CollegeProfile.jsx";
+import FacultyProfile from "./pages/faculty/FacultyProfile.jsx";
+import StudentProfile from "./pages/student/StudentProfile.jsx";
+import PageNotFound from "./pages/PageNotFound.jsx";
 
 function App() {
   let { userData, isLogin } = useSelector((state) => state.user);
@@ -84,6 +89,7 @@ function App() {
               element={<Navigate to="/industry/industrydashboard" replace />}
             />
             <Route path="industrydashboard" element={<IndustryDashboard />} />
+            <Route path="profile" element={<IndustryProfile />} />
             <Route path="apiintegration/*" element={<APIIntegration />} />
             <Route path="companyprofile/*" element={<CompanyProfile />} />
             <Route path="assessment/*" element={<Assessment />} />
@@ -101,6 +107,7 @@ function App() {
               element={<Navigate to="/college/collegedashboard" replace />}
             />
             <Route path="collegedashboard" element={<CollegeDashboard />} />
+            <Route path="profile" element={<CollegeProfile />} />
             <Route path="managepostings/*" element={<ManagePostings />} />
             <Route path="studentmanagement/*" element={<StudentManagement />} />
             <Route path="facultymanagement/*" element={<FacultyManagement />} />
@@ -121,6 +128,7 @@ function App() {
           <Route path="/faculty" element={<MainLayout />}>
             <Route index element={<Navigate to="/faculty/facultydashboard" replace />} />
             <Route path="facultydashboard" element={<FacultyDashboard />} />
+            <Route path="profile" element={<FacultyProfile />} />
             <Route path="students/*" element={<Students />} />
             <Route path="internshipapprovals/*" element={<InternshipApprovals />} />
             <Route path="logbookreviews/*" element={<LogbookReviews />} />
@@ -135,6 +143,7 @@ function App() {
            <Route path="/student" element={<MainLayout />}>
             <Route index element={<Navigate to="/student/studentdashboard" replace />} />
             <Route path="studentdashboard" element={<StudentDashboard />} />
+            <Route path="profile" element={<StudentProfile />} />
             <Route path="browseinternships/*" element={<BrowseInternships />} />
             <Route path="myinternships/" element={<MyInternships />} />
             <Route path="myapplications/*" element={<MyApplications />} />
@@ -147,7 +156,7 @@ function App() {
           </Route>
         ) : null}
 
-       
+       <Route path="*" element={<PageNotFound />} />
       </Routes>
     </>
   );
