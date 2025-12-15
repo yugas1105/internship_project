@@ -19,7 +19,7 @@ const UserSchema = new mongoose.Schema(
       type: String , 
       minlength: [10],
     },
-    profileImage: { type: String, default:null },
+    profileImage: { type: String, default:"" },
     verified: { type: Boolean, default: false }, // identity verified by college/govt
     // college: {
     //   type: mongoose.Schema.Types.ObjectId,

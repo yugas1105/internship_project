@@ -41,8 +41,8 @@ import { useDispatch, useSelector } from "react-redux";
 
 import { logoutUser } from "../reduxwork/UserSlice.jsx";
 
-const drawerWidth = 240;
-const collapsedDrawerWidth = 0; // Approximate collapsed width
+const drawerWidth = 280; // increased from 240
+const collapsedDrawerWidth = 0; // keep collapsed as before
 
 const Main = styled("main", { shouldForwardProp: (prop) => prop !== "open" })(
   ({ theme, open }) => ({
@@ -52,13 +52,13 @@ const Main = styled("main", { shouldForwardProp: (prop) => prop !== "open" })(
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.leavingScreen,
     }),
-    marginLeft: `-${drawerWidth}px`, // Initial margin to hide drawer
+    marginLeft: `-${drawerWidth}px`,
     ...(open && {
       transition: theme.transitions.create("margin", {
         easing: theme.transitions.easing.easeOut,
         duration: theme.transitions.duration.enteringScreen,
       }),
-      marginLeft: 0, // When open, no margin
+      marginLeft: 0,
     }),
   })
 );
@@ -70,8 +70,7 @@ const AppBarStyled = styled(AppBar, {
     easing: theme.transitions.easing.sharp,
     duration: theme.transitions.duration.leavingScreen,
   }),
-  width: `calc(100% - ${collapsedDrawerWidth}px)`, // Default width (collapsed)
-
+  width: `calc(100% - ${collapsedDrawerWidth}px)`,
   marginLeft: collapsedDrawerWidth,
   ...(open && {
     width: `calc(100% - ${drawerWidth}px)`,
@@ -87,15 +86,14 @@ const DrawerHeader = styled("div")(({ theme }) => ({
   display: "flex",
   alignItems: "center",
   padding: theme.spacing(0, 1),
-  // necessary for content to be below app bar
   ...theme.mixins.toolbar,
   justifyContent: "flex-end",
 }));
 
 const MainLayout = () => {
   const theme = useTheme();
-  const [open, setOpen] = useState(false); // Controls if drawer is open (expanded) or closed (collapsed)
-  const [openSubMenus, setOpenSubMenus] = useState({}); // To manage collapsible list items
+  const [open, setOpen] = useState(false);
+  const [openSubMenus, setOpenSubMenus] = useState({});
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -127,7 +125,6 @@ const MainLayout = () => {
     setAnchorEl(null);
   };
 
-  // console.log("ROLE",userData);
   let finalMenuItems = [];
   if (userData?.role === "student") {
     finalMenuItems = studentMenuItems;
@@ -157,7 +154,7 @@ const MainLayout = () => {
             <MenuIcon />
           </IconButton>
           <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
-            Internship Portal
+            Prashikshan
           </Typography>
           <Box sx={{ display: "flex", alignItems: "center" }}>
             <IconButton color="inherit" sx={{ mr: 2 }}>
@@ -167,7 +164,7 @@ const MainLayout = () => {
             </IconButton>
             <Avatar
               alt="User Name"
-              src="/static/images/avatar/1.jpg" // Replace with actual user image or leave empty for icon
+              src="/static/images/avatar/1.jpg"
               onClick={handleAvatarClick}
               sx={{ cursor: "pointer", bgcolor: theme.palette.primary.light }}
             >
@@ -181,10 +178,11 @@ const MainLayout = () => {
                 "aria-labelledby": "basic-button",
               }}
             >
-              <MenuItem  
-              onClick={() => {
+              <MenuItem
+                onClick={() => {
                   navigate("profile");
-                }}>
+                }}
+              >
                 <ListItemIcon>
                   <PersonIcon fontSize="small" />
                 </ListItemIcon>
@@ -228,6 +226,8 @@ const MainLayout = () => {
               duration: theme.transitions.duration.enteringScreen,
             }),
             ...(open ? {} : { width: collapsedDrawerWidth }),
+            // make sure there's no extra padding in paper
+            paddingLeft: 0,
           },
         }}
         variant="persistent"
@@ -238,65 +238,64 @@ const MainLayout = () => {
           {open ? (
             <Box sx={{ flexGrow: 1, textAlign: "center", py: 2 }}>
               <Typography variant="h6" noWrap component="div" color="#0F172A">
-                Internship
+                Internship Portal
               </Typography>
             </Box>
           ) : (
             <Box sx={{ flexGrow: 1, textAlign: "center", py: 2 }}>
               <Typography variant="h6" noWrap component="div" color="#0F172A">
-                Portal
+                - Prashikshan
               </Typography>
             </Box>
           )}
 
           <IconButton onClick={handleDrawerClose} sx={{ color: "#0F172A" }}>
-            {theme.direction === "ltr" ? (
-              <ChevronLeftIcon />
-            ) : (
-              <ChevronRightIcon />
-            )}
+            {theme.direction === "ltr" ? <ChevronLeftIcon /> : <ChevronRightIcon />}
           </IconButton>
         </DrawerHeader>
 
-        <List>
-          {finalMenuItems.map((item, index) => (
+        {/* Remove left padding from the list so items attach to left edge */}
+        <List sx={{ p: 0 }}>
+          {finalMenuItems.map((item) => (
             <React.Fragment key={item.text}>
               {item.children ? (
                 <>
-                  <ListItemButton onClick={() => handleSubMenuClick(item.text)}>
-                    <ListItemIcon>{item.icon}</ListItemIcon>
-                    {open && <ListItemText primary={item.text} />}
-                    {open &&
-                      (openSubMenus[item.text] ? (
-                        <ExpandLess />
-                      ) : (
-                        <ExpandMore />
-                      ))}
-                  </ListItemButton>
-                  <Collapse
-                    in={openSubMenus[item.text]}
-                    timeout="auto"
-                    unmountOnExit
-                  >
-                    <List component="div" disablePadding>
+                  <ListItem disablePadding>
+                    <ListItemButton
+                      onClick={() => handleSubMenuClick(item.text)}
+                      sx={{
+                        pl: 1, // small left padding so icon isn't touching edge; adjust to 0 if you want fully flush
+                      }}
+                    >
+                      <ListItemIcon
+                        sx={{
+                          minWidth: 40,
+                          justifyContent: "center",
+                        }}
+                      >
+                        {item.icon}
+                      </ListItemIcon>
+                      {open && <ListItemText primary={item.text} />}
+                      {open && (openSubMenus[item.text] ? <ExpandLess /> : <ExpandMore />)}
+                    </ListItemButton>
+                  </ListItem>
+
+                  <Collapse in={openSubMenus[item.text]} timeout="auto" unmountOnExit>
+                    <List component="div" disablePadding sx={{ p: 0 }}>
                       {item.children.map((childItem) => (
-                        <ListItem
-                          key={childItem.path}
-                          disablePadding
-                          sx={{ pl: open ? 4 : 0 }}
-                        >
+                        <ListItem key={childItem.path} disablePadding>
                           <ListItemButton
                             component={Link}
                             to={childItem.path}
                             selected={location.pathname === childItem.path}
+                            sx={{ pl: 4 }} // indentation for children
                           >
                             <ListItemIcon
                               sx={{
-                                minWidth: open ? "auto" : 0,
-                                mr: open ? 1 : "auto",
+                                minWidth: 36,
+                                mr: 1,
                               }}
-                            />{" "}
-                            {/* Empty icon for sub-item indentation */}
+                            />
                             {open && <ListItemText primary={childItem.text} />}
                           </ListItemButton>
                         </ListItem>
@@ -310,8 +309,16 @@ const MainLayout = () => {
                     component={Link}
                     to={item.path}
                     selected={location.pathname === item.path}
+                    sx={{ pl: 1 }}
                   >
-                    <ListItemIcon>{item.icon}</ListItemIcon>
+                    <ListItemIcon
+                      sx={{
+                        minWidth: 40,
+                        justifyContent: "center",
+                      }}
+                    >
+                      {item.icon}
+                    </ListItemIcon>
                     {open && <ListItemText primary={item.text} />}
                   </ListItemButton>
                 </ListItem>

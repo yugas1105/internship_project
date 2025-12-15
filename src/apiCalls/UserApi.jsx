@@ -18,8 +18,8 @@ export const registeruser = async (userReqData) => {
   let aInstance = createInstance();
   try {
     const response = await aInstance.post("createuser", userReqData, {
-    headers: { "Content-Type": "application/json" },
-  });
+      headers: { "Content-Type": "application/json" },
+    });
     return response.data;
   } catch (error) {
     console.log("Axios error status:", error?.response?.status);
@@ -32,32 +32,31 @@ export const registerCollege = async (collegeData) => {
   const aInstance = createInstance();
 
   try {
-     const response = await aInstance.post("createcollege", collegeData, {
-    headers: { "Content-Type": "application/json" },
-  });
+    const response = await aInstance.post("createcollege", collegeData, {
+      headers: { "Content-Type": "application/json" },
+    });
 
-  return response.data;
+    return response.data;
   } catch (error) {
     console.log("Axios error status:", error?.response?.status);
     console.log("Axios error data:", error?.response?.data);
     throw error;
   }
- 
 };
 
 export const registerIndustry = async (industryData) => {
   const aInstance = createInstance();
 
   try {
-     const response = await aInstance.post("createindustry", industryData, {
-    headers: { "Content-Type": "application/json" },
-  });
+    const response = await aInstance.post("createindustry", industryData, {
+      headers: { "Content-Type": "application/json" },
+    });
 
-  return response.data;
+    return response.data;
   } catch (error) {
     console.log("Axios error status:", error?.response?.status);
     console.log("Axios error data:", error?.response?.data);
     throw error;
   }
- 
 };
+

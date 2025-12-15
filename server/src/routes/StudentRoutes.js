@@ -1,10 +1,13 @@
 import express from "express";
-import { createApplication, createLogbookEntry, createStudent, deleteApplication, deleteLogbookEntry, deleteStudent, fetchApplication, fetchLogbookEntry, fetchProfileById, fetchStudent,  updateApplication, updateLogbookEntry, updateStudent } from "../controllers/StudentController.js";
+import { createApplication, createLogbookEntry,  createStudentWithCollege,  deleteApplication, deleteLogbookEntry, deleteStudent, fetchApplication, fetchLogbookEntry, fetchProfileById, fetchStudent,  updateApplication, updateLogbookEntry, updateStudent } from "../controllers/StudentController.js";
 
 const studentRouter = express.Router();
 
 studentRouter.get("/fetchstudent", fetchStudent);
-studentRouter.post("/createstudent", createStudent);
+// studentRouter.post("/createstudent", createStudent);
+studentRouter.post("/createstudentwithcollege", createStudentWithCollege
+);
+
 studentRouter.put("/updatestudent", updateStudent);
 studentRouter.delete("/deletestudent", deleteStudent);
 studentRouter.post("/fetchstudentprofilebyid", fetchProfileById);

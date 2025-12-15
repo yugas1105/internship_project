@@ -32,17 +32,17 @@ const theme = createTheme({
   },
 
   components: {
-    // 🌈 Gradient AppBar
+    // ✅ Plain Professional AppBar (Option 3)
     MuiAppBar: {
       styleOverrides: {
         colorPrimary: {
-          background: "linear-gradient(90deg, #0A2342 0%, #0B3C5D 50%, #00B8D9 100%)",
+          backgroundColor: "#04202E", // Clean Aqua-Gray Professional
           color: "#FFFFFF",
         },
       },
     },
 
-    // 📌 Light Professional Sidebar (Related to AppBar colors)
+    // 📌 Light Professional Sidebar
     MuiDrawer: {
       styleOverrides: {
         paper: {
@@ -63,7 +63,7 @@ const theme = createTheme({
             backgroundColor: "rgba(0,184,217,0.12)", // Aqua hover
           },
           "&.Mui-selected": {
-            backgroundColor: "rgba(0,184,217,0.22)", // Active aqua tint
+            backgroundColor: "rgba(0,184,217,0.22)",
             borderLeft: "4px solid #00B8D9",
             paddingLeft: 16,
             "&:hover": {
