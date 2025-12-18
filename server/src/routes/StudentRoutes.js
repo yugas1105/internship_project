@@ -1,16 +1,32 @@
 import express from "express";
-import { createApplication, createLogbookEntry,  createStudentWithCollege,  deleteApplication, deleteLogbookEntry, deleteStudent, fetchApplication, fetchLogbookEntry, fetchProfileById, fetchStudent,  updateApplication, updateLogbookEntry, updateStudent } from "../controllers/StudentController.js";
+import {
+  createApplication,
+  createLogbookEntry,
+  createStudentWithCollege,
+  deleteApplication,
+  deleteLogbookEntry,
+  deleteStudent,
+  fetchApplication,
+  fetchLogbookEntry,
+  fetchStudent,
+  updateApplication,
+  updateLogbookEntry,
+  updateStudent,
+  uploadStudentDocumentsController,
+} from "../controllers/StudentController.js";
+import { uploadStudentDocs } from "../middleware/StudentUpload.js";
 
 const studentRouter = express.Router();
 
-studentRouter.get("/fetchstudent", fetchStudent);
-// studentRouter.post("/createstudent", createStudent);
-studentRouter.post("/createstudentwithcollege", createStudentWithCollege
-);
-
+studentRouter.post("/fetchstudent", fetchStudent);
+studentRouter.post("/createstudentwithcollege", createStudentWithCollege);
 studentRouter.put("/updatestudent", updateStudent);
 studentRouter.delete("/deletestudent", deleteStudent);
-studentRouter.post("/fetchstudentprofilebyid", fetchProfileById);
+studentRouter.put(
+  "/uploadstudentdocuments",
+  uploadStudentDocs.array("documents", 8),
+  uploadStudentDocumentsController
+);
 
 const applicationRouter = express.Router();
 
@@ -26,4 +42,4 @@ logbookEntryRouter.post("/createlogbookentry", createLogbookEntry);
 logbookEntryRouter.put("/updatelogbookentry", updateLogbookEntry);
 logbookEntryRouter.delete("/deletelogbookentry", deleteLogbookEntry);
 
-export { studentRouter, applicationRouter, logbookEntryRouter }
+export { studentRouter, applicationRouter, logbookEntryRouter };

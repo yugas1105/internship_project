@@ -13,7 +13,7 @@ async function getNextSequence(counterName) {
     { $inc: { seq: 1 } },
     { new: true, upsert: true }
   );
-  return counter.seq; 
+  return counter.seq;
 }
 
 function generatePasswordFromDOB(dob) {
@@ -48,44 +48,49 @@ const createStudentWithCollege = async (req, res) => {
 
     // accept either college or collegeId in request
     const collegeInput = body.collegeId || body.college;
-    const required = ["name", "email", "dob", "program", "year", "department", "college"];
+    const required = [
+      "name",
+      "email",
+      "dob",
+      "program",
+      "year",
+      "department",
+      "college",
+    ];
     for (const field of required) {
       // allow either college or collegeId
       if (field === "college") {
-        if (!collegeInput) return res.status(400).json({ message: `college (collegeId) is required` });
+        if (!collegeInput)
+          return res
+            .status(400)
+            .json({ message: `college (collegeId) is required` });
         continue;
       }
-      if (!body[field]) return res.status(400).json({ message: `${field} is required` });
+      if (!body[field])
+        return res.status(400).json({ message: `${field} is required` });
     }
 
-    // Validate college id format
-    if (!mongoose.Types.ObjectId.isValid(collegeInput)) {
-      return res.status(400).json({ message: "Invalid college id format" });
-    }
+     const collegeDoc = await College.findById(body.collegeId);
+if (!collegeDoc) {
+  return res.status(404).json({ message: "College profile not found" });
+}
 
-    // Try to find the college in College collection first
-    let collegeDoc = await College.findById(collegeInput).lean();
 
-    // If not found in College collection, try fallback: a User with role 'college'
-    let collegeUserDoc = null;
-    if (!collegeDoc) {
-      collegeUserDoc = await User.findOne({ _id: collegeInput, role: "college" }).lean();
-      if (!collegeUserDoc) {
-        return res.status(404).json({ message: "College not found for given college" });
-      }
-    }
 
     // Normalize email
     const email = body.email.toLowerCase();
     const existing = await User.findOne({ email });
-    if (existing) return res.status(409).json({ message: "Email already exists" });
+    if (existing)
+      return res.status(409).json({ message: "Email already exists" });
 
     // Generate plain password from DOB
     let plainPassword;
     try {
       plainPassword = generatePasswordFromDOB(body.dob);
     } catch (err) {
-      return res.status(400).json({ message: "Invalid dob format. Use DD-MM-YYYY or YYYY-MM-DD" });
+      return res
+        .status(400)
+        .json({ message: "Invalid dob format. Use DD-MM-YYYY or YYYY-MM-DD" });
     }
 
     // Hash password
@@ -107,7 +112,11 @@ const createStudentWithCollege = async (req, res) => {
       role: "student",
       password: encryptedPassword,
       profileImage: body.profileImage || null,
-      meta: body.meta ? (typeof body.meta === "string" ? JSON.parse(body.meta) : body.meta) : undefined,
+      meta: body.meta
+        ? typeof body.meta === "string"
+          ? JSON.parse(body.meta)
+          : body.meta
+        : undefined,
     };
 
     const newUser = await User.create(userPayload);
@@ -129,17 +138,17 @@ const createStudentWithCollege = async (req, res) => {
 
     // Build student payload according to Student schema (uses collegeId)
     const dobDate = (() => {
-      if (typeof body.dob === "string" && /^\d{2}-\d{2}-\d{4}$/.test(body.dob)) {
+      if (
+        typeof body.dob === "string" &&
+        /^\d{2}-\d{2}-\d{4}$/.test(body.dob)
+      ) {
         const [d, m, y] = body.dob.split("-");
         return new Date(`${y}-${m}-${d}T00:00:00Z`);
       }
       return body.dob ? new Date(body.dob) : undefined;
     })();
 
-    const collegeObjectId = collegeDoc
-      ? new mongoose.Types.ObjectId(collegeDoc._id)
-      : new mongoose.Types.ObjectId(collegeUserDoc._id);
-
+    
     const studentPayload = {
       user: newUser._id,
       enrollmentNumber,
@@ -153,7 +162,7 @@ const createStudentWithCollege = async (req, res) => {
       documents: parseMaybeArray(body.documents),
       creditsEarned: parseMaybeArray(body.creditsEarned),
       skills: parseMaybeArray(body.skills),
-      collegeId: collegeObjectId,
+      collegeId: collegeDoc._id,
     };
 
     const newStudent = await Student.create(studentPayload);
@@ -173,55 +182,72 @@ const createStudentWithCollege = async (req, res) => {
     if (err && err.code === 11000) {
       // duplicate key error
       const dupField = Object.keys(err.keyValue || {}).join(", ");
-      return res.status(409).json({ message: `Duplicate key error: ${dupField}` });
+      return res
+        .status(409)
+        .json({ message: `Duplicate key error: ${dupField}` });
     }
     if (err && err.name === "ValidationError") {
       return res.status(400).json({ message: err.message, errors: err.errors });
     }
-    return res.status(500).json({ message: "Internal server error", error: err.message });
+    return res
+      .status(500)
+      .json({ message: "Internal server error", error: err.message });
   }
 };
 
 // --- fetchStudent: populate user + collegeId for convenience ---
+// const fetchStudent = async (req, res) => {
+//   try {
+//     const collegeId = req.user?._id;
+//     if (!collegeId) {
+//       return res.status(400).json({ message: "collegeId is required" });
+//     }
+
+//     let result = await Student.find({ collegeId })
+//       .populate("user", "name email phone")
+//       .populate("collegeId", "name email"); // adjust fields per your College schema
+//     res.status(200).json({
+//       data: result,
+//       message: "Student Details Fetched!",
+//     });
+//   } catch (error) {
+//     res.status(500).json(error.message);
+//   }
+// };
+
 const fetchStudent = async (req, res) => {
-  try {
-    let result = await Student.find()
-      .populate("user", "name email phone")
-      .populate("collegeId", "name email"); // adjust fields per your College schema
-    res.status(200).json({
-      data: result,
-      message: "Student Details Fetched!",
-    });
-  } catch (error) {
-    res.status(500).json(error.message);
-  }
-};
-
-const fetchProfileById = async (req, res) => {
-  let { userId } = req.body;
+  const { collegeId } = req.body;
 
   try {
-    if (!userId) {
-      return res.status(400).json({
-        message: "userId is required",
-      });
+    if (!collegeId) {
+      return res.status(400).json({ message: "collegeId is required" });
     }
 
-    let result = await Student.findOne({ user: userId }).populate("collegeId", "name email");
+    if (!mongoose.Types.ObjectId.isValid(collegeId)) {
+      return res.status(400).json({ message: "Invalid collegeId" });
+    }
+
+    const result = await Student.find({ collegeId })
+      .populate("user", "name email phone")
+      .populate("collegeId", "name email");
 
     res.status(200).json({
       data: result,
-      message: "Student Profile Fetched!",
+      message: "Students fetched by collegeId",
     });
   } catch (error) {
-    res.status(500).json(error.message);
+    res.status(500).json({ message: error.message });
   }
 };
 
 const updateStudent = async (req, res) => {
   let { studentId, ...studentData } = req.body;
   try {
-    let result = await Student.findByIdAndUpdate(studentId, { $set: studentData }, { new: true });
+    let result = await Student.findByIdAndUpdate(
+      studentId,
+      { $set: studentData },
+      { new: true }
+    );
     res.status(200).json({
       data: result,
       message: "Updated!",
@@ -243,6 +269,40 @@ const deleteStudent = async (req, res) => {
     res.status(500).json(error.message);
   }
 };
+
+const uploadStudentDocumentsController = async (req, res) => {
+  try {
+    const { studentId, enrollmentNumber } = req.body;
+
+       // build stored paths
+    const documentPaths = req.files.map(
+      (file) =>
+        `Uploadimages/students/${enrollmentNumber}/${file.filename}`
+    );
+
+    const student = await Student.findByIdAndUpdate(
+      studentId,
+      {
+        $push: {
+          documents: { $each: documentPaths },
+        },
+      },
+      { new: true }
+    );
+
+    if (!student) {
+      return res.status(404).json({ message: "Student not found" });
+    }
+
+    res.status(200).json({
+      message: "Documents uploaded successfully",
+      documents: student.documents,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 
 // --- Application Controller (unchanged) ---
 const createApplication = async (req, res) => {
@@ -273,7 +333,11 @@ const fetchApplication = async (req, res) => {
 const updateApplication = async (req, res) => {
   let { applicationId, ...applicationData } = req.body;
   try {
-    let result = await Application.findByIdAndUpdate(applicationId, { $set: applicationData }, { new: true });
+    let result = await Application.findByIdAndUpdate(
+      applicationId,
+      { $set: applicationData },
+      { new: true }
+    );
     res.status(200).json({
       data: result,
       message: "Updated!",
@@ -325,7 +389,11 @@ const fetchLogbookEntry = async (req, res) => {
 const updateLogbookEntry = async (req, res) => {
   let { logbookEntryId, ...logbookEntryData } = req.body;
   try {
-    let result = await LogbookEntry.findByIdAndUpdate(logbookEntryId, { $set: logbookEntryData }, { new: true });
+    let result = await LogbookEntry.findByIdAndUpdate(
+      logbookEntryId,
+      { $set: logbookEntryData },
+      { new: true }
+    );
     res.status(200).json({
       data: result,
       message: "Updated!",
@@ -361,5 +429,5 @@ export {
   fetchLogbookEntry,
   updateLogbookEntry,
   deleteLogbookEntry,
-  fetchProfileById,
+  uploadStudentDocumentsController
 };

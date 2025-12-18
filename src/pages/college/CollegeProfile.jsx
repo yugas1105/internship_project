@@ -50,8 +50,7 @@ const LandscapeDetail = ({ label, value }) => (
 
 const CollegeProfile = () => {
   const { userData } = useSelector((state) => state.user);
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
+   const navigate = useNavigate();
 
   const profile = userData?.profileKey || {};
   const displayName = profile.name || userData?.name || "College";

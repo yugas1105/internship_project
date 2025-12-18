@@ -1,4 +1,3 @@
-// AllStudents.jsx (no functional change needed here)
 import {
   Box,
   Button,
@@ -17,33 +16,36 @@ import { useState } from "react";
 import {
   fetchStudentsWithCollege,
   registerStudentWithCollege,
-} from "../../../apiCalls/UserApi.jsx";
+} from "../../../apiCalls/StudentApi.jsx";
 import { useAlert } from "../../../components/CustomAlert.jsx";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSelector } from "react-redux";
 
 const AllStudents = () => {
+  const { userData, isLogin } = useSelector((state) => state.user);
   const [isOpenDialog, setIsOpenDialog] = useState(false);
   const { showAlert } = useAlert();
   const queryClient = useQueryClient();
 
+  const collegeId = userData?.profileKey?._id;
+
   const openDialog = () => setIsOpenDialog(true);
   const closeDialog = () => setIsOpenDialog(false);
 
-  // fetch students (uses your fetchStudentsWithCollege API)
   const {
     data: studentsData,
     isLoading,
     isError,
     error,
   } = useQuery({
-    queryKey: ["students"],
-    queryFn: () => fetchStudentsWithCollege(),
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
+    queryKey: ["students", collegeId],
+    queryFn: () => fetchStudentsWithCollege(collegeId),
+    enabled: !!collegeId && isLogin,
   });
 
-  // backend might return array or { data: [...] }
-  const tableData = Array.isArray(studentsData) ? studentsData : studentsData?.data || [];
+  const tableData = Array.isArray(studentsData)
+    ? studentsData
+    : studentsData?.data || [];
 
   const columns = [
     { accessorKey: "enrollmentNumber", header: "Enrollment Number" },
@@ -65,22 +67,21 @@ const AllStudents = () => {
     { accessorKey: "address", header: "Address" },
     { accessorKey: "user.email", header: "Email" },
     { accessorKey: "user.phone", header: "Phone" },
-    // optional: show linked college name if backend populates `collegeId`
     { accessorKey: "collegeId.name", header: "College" },
   ];
 
-  // mutation to register student (uses your registerStudentWithCollege API)
   const studentMutation = useMutation({
     mutationFn: (data) => registerStudentWithCollege(data),
     onSuccess: () => {
       showAlert("Student registered successfully!", "success");
       closeDialog();
-      // refresh students list
-      queryClient.invalidateQueries(["students"]);
+      queryClient.invalidateQueries(["students", collegeId]);
     },
     onError: (error) => {
       const backendMsg =
-        error?.response?.data?.message || error.message || "Student registration failed";
+        error?.response?.data?.message ||
+        error.message ||
+        "Student registration failed";
       showAlert(backendMsg, "error");
     },
   });
@@ -90,20 +91,14 @@ const AllStudents = () => {
     const formData = new FormData(e.target);
     const reqFormData = Object.fromEntries(formData.entries());
 
-    // Convert year to number if present
     if (reqFormData.year) reqFormData.year = Number(reqFormData.year);
 
-    // trim some fields
     reqFormData.name = reqFormData.name?.trim();
     reqFormData.email = reqFormData.email?.trim();
     reqFormData.program = reqFormData.program?.trim();
     reqFormData.department = reqFormData.department?.trim();
 
-    // NOTE: collegeId is not required from frontend when backend auto-detects logged-in college.
-    // If your backend expects collegeId in this endpoint (not auto-detected), uncomment and set it:
-    // reqFormData.collegeId = "<SOME_COLLEGE_ID>";
-
-    console.log("Final Student Payload =>", reqFormData);
+    reqFormData.collegeId = userData?.profileKey?._id;
 
     studentMutation.mutate(reqFormData);
   };
@@ -120,34 +115,54 @@ const AllStudents = () => {
       />
 
       <Dialog open={isOpenDialog} onClose={closeDialog} fullWidth maxWidth="sm">
-        <DialogTitle sx={{ fontWeight: "bold", fontSize: "1.25rem" }}>Add Student</DialogTitle>
+        <DialogTitle sx={{ fontWeight: "bold", fontSize: "1.25rem" }}>
+          Add Student
+        </DialogTitle>
         <DialogContent>
           <Box
-            component={"form"}
+            component="form"
             onSubmit={handleSubmit}
             sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}
           >
             <Grid container spacing={2.5}>
               <Grid item xs={12} sm={6}>
-                <TextField size="small" name="name" label="Name" variant="outlined" required fullWidth />
+                <TextField
+                  size="small"
+                  name="name"
+                  label="Name"
+                  required
+                  fullWidth
+                />
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <TextField size="small" name="email" label="Email" type="email" variant="outlined" required fullWidth />
+                <TextField
+                  size="small"
+                  name="email"
+                  label="Email"
+                  type="email"
+                  required
+                  fullWidth
+                />
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <TextField size="small" name="phone" label="Phone" variant="outlined" fullWidth />
+                <TextField size="small" name="phone" label="Phone" fullWidth />
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <TextField size="small" name="address" label="Address" variant="outlined" fullWidth />
+                <TextField
+                  size="small"
+                  name="address"
+                  label="Address"
+                  fullWidth
+                />
               </Grid>
 
               <Grid item xs={12} sm={6}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Gender</InputLabel>
-                  <Select name="gender" required label="Gender" defaultValue="">
+                  <Select name="gender" required defaultValue="">
                     <MenuItem value="Male">Male</MenuItem>
                     <MenuItem value="Female">Female</MenuItem>
                     <MenuItem value="Other">Other</MenuItem>
@@ -156,21 +171,39 @@ const AllStudents = () => {
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <TextField size="small" name="dob" label="Date of Birth" type="date" InputLabelProps={{ shrink: true }} required fullWidth />
+                <TextField
+                  size="small"
+                  name="dob"
+                  label="Date of Birth"
+                  type="date"
+                  InputLabelProps={{ shrink: true }}
+                  required
+                  fullWidth
+                />
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <TextField size="small" name="program" label="Program" variant="outlined" fullWidth />
+                <TextField
+                  size="small"
+                  name="program"
+                  label="Program"
+                  fullWidth
+                />
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <TextField size="small" name="department" label="Department" variant="outlined" fullWidth />
+                <TextField
+                  size="small"
+                  name="department"
+                  label="Department"
+                  fullWidth
+                />
               </Grid>
 
               <Grid item xs={12} sm={6}>
                 <FormControl fullWidth size="small">
-                  <InputLabel id="year-label">Year</InputLabel>
-                  <Select labelId="year-label" name="year" label="Year" required defaultValue="">
+                  <InputLabel>Year</InputLabel>
+                  <Select name="year" required defaultValue="">
                     <MenuItem value="">Select</MenuItem>
                     <MenuItem value="1">1</MenuItem>
                     <MenuItem value="2">2</MenuItem>
@@ -188,7 +221,11 @@ const AllStudents = () => {
             )}
 
             <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
-              <Button type="submit" variant="contained" disabled={studentMutation.isLoading}>
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={studentMutation.isLoading}
+              >
                 {studentMutation.isLoading ? "Registering..." : "Register"}
               </Button>
             </Box>

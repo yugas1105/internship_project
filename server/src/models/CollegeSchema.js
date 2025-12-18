@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 const CollegeSchema = new mongoose.Schema(
   {
+    
     name: { type: String, required: true, index: true },
     code: { type: String, required: true, index: true, unique: true },
     address: { type: String },

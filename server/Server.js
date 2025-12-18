@@ -3,7 +3,11 @@ import bodyParser from "body-parser";
 import cors from "cors";
 
 import { connectToDatabase } from "./src/DB/DBConnections.js";
-import { auditlogRouter, surveyRouter, userRouter } from "./src/routes/AuthRoutes.js";
+import {
+  auditlogRouter,
+  surveyRouter,
+  userRouter,
+} from "./src/routes/AuthRoutes.js";
 import {
   certificateRouter,
   collegeRouter,
@@ -23,6 +27,7 @@ import {
   internshipRouter,
 } from "./src/routes/InternshipRoutes.js";
 import { notificationRouter } from "./src/routes/NotificationRoutes.js";
+import path from "path";
 
 const serverApp = express();
 serverApp.use(cors());
@@ -45,7 +50,8 @@ serverApp.use("/api", notificationRouter);
 serverApp.use("/api", skillmoduleRouter);
 serverApp.use("/api", surveyRouter);
 
-serverApp.use("/Uploadimages", express.static("Uploadimages"));
+serverApp.use("/Uploadimages", express.static(path.join(process.cwd(), "Uploadimages")));
+
 
 serverApp.listen(5001, () => {
   console.log("Server is running on port 5001");
