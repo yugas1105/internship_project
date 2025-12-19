@@ -34,7 +34,7 @@ const getProfileByRole = async (role, userId) => {
   console.log(role, userId);
   switch (role) {
     case "student":
-      return await Student.findOne({ user: userId }); 
+      return await Student.findOne({ user: userId });
     case "college":
       return await College.findOne({ facultyContacts: userId });
     case "industry":
@@ -77,7 +77,7 @@ let doLogin = async (req, res) => {
     return res.status(200).json({
       data: {
         ...userObj,
-        profileKey: profileData ? profileData.toObject() : null, 
+        profileKey: profileData ? profileData.toObject() : null,
       },
       message: "Login Successful",
     });
@@ -88,7 +88,6 @@ let doLogin = async (req, res) => {
     });
   }
 };
-
 
 const fetchUser = async (req, res) => {
   try {
@@ -138,6 +137,37 @@ let deleteUser = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json(error);
+  }
+};
+
+const updateProfileImage = async (req, res) => {
+  try {
+    const { userId } = req.body;
+
+    const filePath = req.file.path.replace(/\\/g, "/");
+
+    const user = await User.findByIdAndUpdate(
+      userId,
+      { profileImage: filePath },
+      { new: true }
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    res.status(200).json({
+      message: "Profile image updated successfully",
+      profileImage: user.profileImage,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Failed to update profile image",
+      error: error.message,
+    });
   }
 };
 
@@ -273,4 +303,5 @@ export {
   fetchSurvey,
   deleteSurvey,
   updateSurvey,
+  updateProfileImage,
 };

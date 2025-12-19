@@ -1,5 +1,5 @@
 import express from "express";
-import { createAuditLog, createSurvey, createUser, deleteAuditLog, deleteSurvey, deleteUser, doLogin, fetchAuditLog, fetchSurvey, fetchUser, updateAuditLog, updateSurvey, updateUser } from "../controllers/AuthController.js";
+import { createAuditLog, createSurvey, createUser,updateProfileImage, deleteAuditLog, deleteSurvey, deleteUser, doLogin, fetchAuditLog, fetchSurvey, fetchUser, updateAuditLog, updateSurvey, updateUser } from "../controllers/AuthController.js";
 import { upload } from '../middleware/FileUploadMiddleware.js'
 
 const userRouter = express.Router();
@@ -9,6 +9,12 @@ userRouter.post("/dologin", doLogin);
 userRouter.get("/fetchuser", fetchUser);
 userRouter.delete("/deleteuser", deleteUser);
 userRouter.put("/updateuser", updateUser);
+userRouter.put(
+  "/updateprofileimage",
+  upload.single("profileImage"), 
+  updateProfileImage
+);
+
 
 const auditlogRouter = express.Router();
 

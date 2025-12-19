@@ -22,15 +22,20 @@ import {
   updateStudentSkills,
 } from "../../apiCalls/StudentApi.jsx";
 import EditIcon from "@mui/icons-material/Edit";
-import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
-import DescriptionIcon from "@mui/icons-material/Description";
-import ImageIcon from "@mui/icons-material/Image";
+import PhotoCamera from "@mui/icons-material/PhotoCamera";
+import IconButton from "@mui/material/IconButton";
+import { updateStudentProfileImage } from "../../apiCalls/UserApi.jsx";
 
 const StudentProfile = () => {
   const { userData } = useSelector((state) => state.user);
   const { showAlert } = useAlert();
   const [showUploadUI, setShowUploadUI] = useState(false);
   const studentData = userData?.profileKey;
+
+  const [profileImage, setProfileImage] = useState(
+    userData?.profileImage || ""
+  );
+  const [imageUploading, setImageUploading] = useState(false);
 
   const [skills, setSkills] = useState(
     studentData?.skills?.map((s) => s.name) || []
@@ -70,6 +75,24 @@ const StudentProfile = () => {
       showAlert(err?.response?.data?.message || "Upload failed", "error");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleProfileImageChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    try {
+      setImageUploading(true);
+
+      const res = await updateStudentProfileImage(userData._id, file);
+
+      setProfileImage(res.profileImage);
+      showAlert("Profile image updated", "success");
+    } catch (err) {
+      showAlert("Failed to update profile image", "error");
+    } finally {
+      setImageUploading(false);
     }
   };
 
@@ -122,9 +145,43 @@ const StudentProfile = () => {
               textAlign: "center",
             }}
           >
-            <Avatar sx={{ width: 110, height: 110, mx: "auto" }}>
-              {userData?.name?.charAt(0)}
-            </Avatar>
+            <Box sx={{ position: "relative", width: 110, mx: "auto" }}>
+              <Avatar
+                src={
+                  profileImage ? `http://localhost:5001/${profileImage}` : ""
+                }
+                sx={{
+                  width: 110,
+                  height: 110,
+                  bgcolor: "primary.main",
+                  fontSize: 40,
+                }}
+              >
+                {!profileImage && userData?.name?.charAt(0)}
+              </Avatar>
+
+              <IconButton
+                component="label"
+                sx={{
+                  position: "absolute",
+                  bottom: 0,
+                  right: 0,
+                  bgcolor: "background.paper",
+                  boxShadow: 2,
+                  "&:hover": { bgcolor: "primary.light" },
+                }}
+                disabled={imageUploading}
+              >
+                <PhotoCamera fontSize="small" />
+
+                <input
+                  type="file"
+                  hidden
+                  accept="image/*"
+                  onChange={handleProfileImageChange}
+                />
+              </IconButton>
+            </Box>
 
             <Typography fontWeight={700} mt={2}>
               {userData?.name}
@@ -218,7 +275,7 @@ const StudentProfile = () => {
                     cursor: "pointer",
                     color: "text.secondary",
                     ml: 1,
-                    fontSize:"25px",
+                    fontSize: "20px",
                     "&:hover": { color: "primary.main" },
                   }}
                   onClick={() => setIsEditingSkills(true)}
@@ -273,7 +330,7 @@ const StudentProfile = () => {
                     variant="contained"
                     onClick={async () => {
                       await handleSaveSkills();
-                      setIsEditingSkills(false); 
+                      setIsEditingSkills(false);
                     }}
                   >
                     Save Skills

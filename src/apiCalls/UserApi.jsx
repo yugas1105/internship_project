@@ -60,3 +60,28 @@ export const registerIndustry = async (industryData) => {
   }
 };
 
+export const updateStudentProfileImage = async (userId, file) => {
+  const aInstance = createInstance();
+
+  try {
+    const formData = new FormData();
+    formData.append("userId", userId);
+    formData.append("profileImage", file);
+
+    const response = await aInstance.put(
+      "updateprofileimage",
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.log("Axios error status:", error?.response?.status);
+    console.log("Axios error data:", error?.response?.data);
+    throw error;
+  }
+};
