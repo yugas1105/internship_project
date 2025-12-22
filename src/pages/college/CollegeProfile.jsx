@@ -50,7 +50,7 @@ const LandscapeDetail = ({ label, value }) => (
 
 const CollegeProfile = () => {
   const { userData } = useSelector((state) => state.user);
-   const navigate = useNavigate();
+  const navigate = useNavigate();
 
   const profile = userData?.profileKey || {};
   const displayName = profile.name || userData?.name || "College";
@@ -202,7 +202,7 @@ const CollegeProfile = () => {
             mb: 3,
           }}
         >
-          <LandscapeDetail label="Name" value={profile.name}  />
+          <LandscapeDetail label="Name" value={profile.name} />
           <LandscapeDetail label="College Code" value={profile.code} />
           <LandscapeDetail label="Address" value={profile.address} />
           <LandscapeDetail label="District" value={profile.district} />
@@ -235,52 +235,9 @@ const CollegeProfile = () => {
           />
           <LandscapeDetail label="Mobile No" value={profile.contactPhone} />
           <LandscapeDetail
-            label="Faculty Contact (User ID)"
-            value={profile.facultyContacts}
+            label="Faculty Contact"
+            value={profile.facultyContacts?.name || "Not Assigned"}
           />
-        </Box>
-
-        {/* MoU Documents - Landscape */}
-        <Typography
-          variant="subtitle1"
-          sx={{
-            fontWeight: 700,
-            mb: 1,
-            fontFamily: "Poppins, sans-serif",
-          }}
-        >
-          MoU Document Details
-        </Typography>
-
-        <Box
-          sx={{
-            borderRadius: 2,
-            border: "1px solid rgba(148,163,184,0.5)",
-            overflow: "hidden",
-            mb: 3,
-          }}
-        >
-          {profile?.mouDocs?.length ? (
-            profile.mouDocs.map((doc, i) => (
-              <Box key={i}>
-                <LandscapeDetail label="MoU File ID" value={doc.fileId} />
-                {doc.uploadedBy && (
-                  <LandscapeDetail label="Uploaded By" value={doc.uploadedBy} />
-                )}
-                {doc.date && (
-                  <LandscapeDetail
-                    label="Upload Date"
-                    value={new Date(doc.date).toLocaleDateString()}
-                  />
-                )}
-                {i !== profile.mouDocs.length - 1 && (
-                  <Divider sx={{ borderColor: "rgba(148,163,184,0.35)" }} />
-                )}
-              </Box>
-            ))
-          ) : (
-            <LandscapeDetail label="MoU Documents" value="Not Provided" />
-          )}
         </Box>
 
         {/* Metadata */}

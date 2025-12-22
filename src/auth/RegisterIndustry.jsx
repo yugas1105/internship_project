@@ -11,7 +11,6 @@ const RegisterIndustry = () => {
 
   const userId = location.state?.userId; // choose what you passed
   const Name = location.state?.Name || "";
-  const Phone = location.state?.Phone || "";
   const Email = location.state?.Email || "";
 
   const industryMutation = useMutation({
@@ -75,21 +74,11 @@ const RegisterIndustry = () => {
       ];
     }
 
-    if (reqFormData.college || reqFormData.docId) {
-      reqFormData.moUs = [
-        {
-          college: reqFormData.college || "",
-          docId: reqFormData.docId || "",
-          signedAt: reqFormData.signedAt || "",
-        },
-      ];
-    }
-
-     if (userId) {
+    if (userId) {
       reqFormData.contactPerson = userId;
     }
-    
-     reqFormData.contactEmail = Email;
+
+    reqFormData.contactEmail = Email;
     reqFormData.name = Name;
 
     industryMutation.mutate(reqFormData);
@@ -329,61 +318,6 @@ const RegisterIndustry = () => {
                 InputLabelProps={{ shrink: true }}
               />
             </Grid>
-
-            {/* <Grid item size={{
-              sm:12,
-              md:6,
-              lg:12
-            }}>
-              <Typography
-                variant="subtitle2"
-                sx={{ fontWeight: 600, color: "#374151" }}
-              >
-                MoU Details with College (Optional)
-              </Typography>
-            </Grid>
-
-            <Grid item size={{
-              sm:12,
-              md:6,
-              lg:4
-            }}>
-              <TextField
-                fullWidth
-                size="small"
-                name="mou_college"
-                label="College ID"
-                placeholder="MongoDB ObjectId of College"
-              />
-            </Grid>
-
-            <Grid item size={{
-              sm:12,
-              md:6,
-              lg:4
-            }}>
-              <TextField
-                fullWidth
-                size="small"
-                name="mou_docId"
-                label="MoU Document ID"
-              />
-            </Grid>
-
-            <Grid item size={{
-              sm:12,
-              md:6,
-              lg:4
-            }}>
-              <TextField
-                fullWidth
-                size="small"
-                name="mou_signedAt"
-                label="MoU Signed At"
-                type="date"
-                InputLabelProps={{ shrink: true }}
-              />
-            </Grid> */}
 
             <Grid
               item

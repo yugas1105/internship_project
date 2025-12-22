@@ -17,7 +17,8 @@ const createIndustry = async (req, res) => {
 
 const fetchIndustry = async (req, res) => {
   try {
-    let result = await Industry.find();
+    let result = await Industry.find()
+     .populate("contactPerson", "name profileImage email");
     res.status(200).json({
       data: result,
       message: "Industry Details Fetched!",

@@ -18,7 +18,7 @@ const createCollege = async (req, res) => {
 
 const fetchCollege = async (req, res) => {
   try {
-    let result = await College.find();
+    let result = await College.find().populate("facultyContacts", "name");
     res.status(200).json({
       data: result,
       message: "College Details Fetched!",
@@ -30,7 +30,7 @@ const fetchCollege = async (req, res) => {
 
 const fetchProfileById = async (req, res) => {
   let { facultyId } = req.body;
-  
+
   try {
     if (!facultyId) {
       return res.status(400).json({
@@ -38,13 +38,14 @@ const fetchProfileById = async (req, res) => {
       });
     }
 
-    let result = await College.findOne({ facultyContacts: facultyId });
-    
+    const result = await College.findOne({
+      facultyContacts: facultyId,
+    }).populate("facultyContacts", "name");
+
     res.status(200).json({
       data: result,
       message: "Faculty Profile Fetched!",
     });
-    
   } catch (error) {
     res.status(500).json(error.message);
   }

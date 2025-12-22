@@ -17,9 +17,7 @@ export const loginuser = async (loginReqData) => {
 export const registeruser = async (userReqData) => {
   let aInstance = createInstance();
   try {
-    const response = await aInstance.post("createuser", userReqData, {
-      headers: { "Content-Type": "application/json" },
-    });
+    const response = await aInstance.post("createuser", userReqData);
     return response.data;
   } catch (error) {
     console.log("Axios error status:", error?.response?.status);
@@ -68,15 +66,11 @@ export const updateStudentProfileImage = async (userId, file) => {
     formData.append("userId", userId);
     formData.append("profileImage", file);
 
-    const response = await aInstance.put(
-      "updateprofileimage",
-      formData,
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      }
-    );
+    const response = await aInstance.put("updateprofileimage", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
 
     return response.data;
   } catch (error) {

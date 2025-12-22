@@ -8,20 +8,32 @@ export const govtMenuItems = [
     text: "Colleges",
     //   icon: <AccountBalanceWalletIcon />,
     children: [
-      { text: "Verified Colleges", path: "/govt/govtcolleges/verifiedcolleges" },
+      {
+        text: "Verified Colleges",
+        path: "/govt/govtcolleges/verifiedcolleges",
+      },
       {
         text: "Pending Verification",
         path: "/govt/govtcolleges/pendingverification",
       },
-      { text: "College Performance", path: "/govt/govtcolleges/collegeperformance" },
+      {
+        text: "College Performance",
+        path: "/govt/govtcolleges/collegeperformance",
+      },
     ],
   },
   {
     text: "Industry Partners",
     //   icon: <AccountBalanceWalletIcon />,
     children: [
-      { text: "Verified Partners", path: "/govt/industrypartners/verifiedpartners" },
-      { text: "Pending Approvals", path: "/govt/industrypartners/pendingapprovals" },
+      {
+        text: "Verified Partners",
+        path: "/govt/industrypartners/verifiedpartners",
+      },
+      {
+        text: "Pending Approvals",
+        path: "/govt/industrypartners/pendingapprovals",
+      },
       {
         text: "Active Internships",
         path: "/govt/industrypartners/activeinternships",
@@ -109,9 +121,18 @@ export const industryMenuItems = [
     text: "Interviews",
     //   icon: <AccountBalanceWalletIcon />,
     children: [
-      { text: "Scheduled Interviews", path: "/industry/interviews/scheduledinterviews" },
-      { text: "Completed Interviews", path: "/industry/interviews/completedinterviews" },
-      { text: "Interview Feedback", path: "/industry/interviews/interviewfeedback" },
+      {
+        text: "Scheduled Interviews",
+        path: "/industry/interviews/scheduledinterviews",
+      },
+      {
+        text: "Completed Interviews",
+        path: "/industry/interviews/completedinterviews",
+      },
+      {
+        text: "Interview Feedback",
+        path: "/industry/interviews/interviewfeedback",
+      },
     ],
   },
   {
@@ -119,7 +140,10 @@ export const industryMenuItems = [
     //   icon: <AccountBalanceWalletIcon />,
     children: [
       { text: "Active Interns", path: "/industry/internships/activeinterns" },
-      { text: "Intern Progress Logs", path: "/industry/internships/internprogresslogs" },
+      {
+        text: "Intern Progress Logs",
+        path: "/industry/internships/internprogresslogs",
+      },
       {
         text: "Completed Internships",
         path: "/industry/internships/completedinternships",
@@ -130,21 +154,36 @@ export const industryMenuItems = [
     text: "Assessment",
     //   icon: <AccountBalanceWalletIcon />,
     children: [
-      { text: "Pending Assessments", path: "/industry/assessment/pendingassessments" },
+      {
+        text: "Pending Assessments",
+        path: "/industry/assessment/pendingassessments",
+      },
       {
         text: "Submitted Assessments",
         path: "/industry/assessment/submittedassessments",
       },
-      { text: "Performance Reports", path: "/industry/assessment/performancereports" },
+      {
+        text: "Performance Reports",
+        path: "/industry/assessment/performancereports",
+      },
     ],
   },
   {
     text: "Company Profile",
     //   icon: <AccountBalanceWalletIcon />,
     children: [
-      { text: "Profile Overview", path: "/industry/companyprofile/profileoverview" },
-      { text: "MoUs & Partnerships", path: "/industry/companyprofile/mouspartnerships" },
-      { text: "Manage Contacts", path: "/industry/companyprofile/managecontacts" },
+      {
+        text: "Profile Overview",
+        path: "/industry/companyprofile/profileoverview",
+      },
+      {
+        text: "MoUs & Partnerships",
+        path: "/industry/companyprofile/mouspartnerships",
+      },
+      {
+        text: "Manage Contacts",
+        path: "/industry/companyprofile/managecontacts",
+      },
     ],
   },
   {
@@ -153,7 +192,10 @@ export const industryMenuItems = [
     children: [
       { text: "API Keys", path: "/industry/apiintegration/apikeys" },
       { text: "Webhook Logs", path: "/industry/apiintegration/webhooklogs" },
-      { text: "Integration Docs", path: "/industry/apiintegration/integrationdocs" },
+      {
+        text: "Integration Docs",
+        path: "/industry/apiintegration/integrationdocs",
+      },
     ],
   },
 ];
@@ -169,8 +211,14 @@ export const collegeMenuItems = [
     //   icon: <AccountBalanceWalletIcon />,
     children: [
       { text: "All Postings", path: "/college/managepostings/allpostings" },
-      { text: "Pending Approvals", path: "/college/managepostings/pendingapprovals" },
-      { text: "Published Postings", path: "/college/managepostings/publishedpostings" },
+      {
+        text: "Pending Approvals",
+        path: "/college/managepostings/pendingapprovals",
+      },
+      {
+        text: "Published Postings",
+        path: "/college/managepostings/publishedpostings",
+      },
     ],
   },
   {
@@ -182,7 +230,10 @@ export const collegeMenuItems = [
         text: "Pending Verification",
         path: "/college/studentmanagement/pendingverification",
       },
-      { text: "Credit Allotment", path: "/college/studentmanagement/creditallotment" },
+      {
+        text: "Credit Allotment",
+        path: "/college/studentmanagement/creditallotment",
+      },
     ],
   },
   {
@@ -193,8 +244,14 @@ export const collegeMenuItems = [
         text: "Faculty Directory",
         path: "/college/facultymanagement/facultydirectory",
       },
-      { text: "Assign Mentors", path: "/college/facultymanagement/assignmentors" },
-      { text: "Approval Logs", path: "/college/facultymanagement/approvallogs" },
+      {
+        text: "Assign Mentors",
+        path: "/college/facultymanagement/assignmentors",
+      },
+      {
+        text: "Approval Logs",
+        path: "/college/facultymanagement/approvallogs",
+      },
     ],
   },
   {
@@ -202,13 +259,13 @@ export const collegeMenuItems = [
     //   icon: <AccountBalanceWalletIcon />,
     children: [
       {
+        text: "Pending MoUs",
+        path: "/college/mousandindustrypartners/pendingmous",
+      },
+
+      {
         text: "Active Partners",
         path: "/college/mousandindustrypartners/activepartners",
-      },
-      { text: "Pending MoUs", path: "/college/mousandindustrypartners/pendingmous" },
-      {
-        text: "Add New Partner",
-        path: "/college/mousandindustrypartners/addnewpartner",
       },
     ],
   },
@@ -268,7 +325,10 @@ export const facultyMenuItems = [
         text: "Student Progress Overview",
         path: "/faculty/students/studentprogressoverview",
       },
-      { text: "Performance Review", path: "/faculty/students/performancereview" },
+      {
+        text: "Performance Review",
+        path: "/faculty/students/performancereview",
+      },
     ],
   },
   {
@@ -293,9 +353,18 @@ export const facultyMenuItems = [
     text: "Logbook Reviews",
     //   icon: <AccountBalanceWalletIcon />,
     children: [
-      { text: "Pending Logbooks", path: "/faculty/logbookreviews/pendinglogbooks" },
-      { text: "Reviewed Entries", path: "/faculty/logbookreviews/reviewedentries" },
-      { text: "Comments & Feedback", path: "/faculty/logbookreviews/commentsfeedback" },
+      {
+        text: "Pending Logbooks",
+        path: "/faculty/logbookreviews/pendinglogbooks",
+      },
+      {
+        text: "Reviewed Entries",
+        path: "/faculty/logbookreviews/reviewedentries",
+      },
+      {
+        text: "Comments & Feedback",
+        path: "/faculty/logbookreviews/commentsfeedback",
+      },
     ],
   },
   {
@@ -328,7 +397,10 @@ export const facultyMenuItems = [
         text: "Student Internship Reports",
         path: "/faculty/reports/studentinternshipreports",
       },
-      { text: "Performance Analytics", path: "/faculty/reports/performanceanalytics" },
+      {
+        text: "Performance Analytics",
+        path: "/faculty/reports/performanceanalytics",
+      },
     ],
   },
   {
@@ -354,8 +426,14 @@ export const facultyMenuItems = [
     //   icon: <AccountBalanceWalletIcon />,
     children: [
       { text: "Personal Info", path: "/faculty/profile/personalinfo" },
-      { text: "Mentor Assignments", path: "/faculty/profile/mentorassignments" },
-      { text: "Change Password / Settings", path: "/faculty/profile/changepassword" },
+      {
+        text: "Mentor Assignments",
+        path: "/faculty/profile/mentorassignments",
+      },
+      {
+        text: "Change Password / Settings",
+        path: "/faculty/profile/changepassword",
+      },
     ],
   },
 ];
@@ -375,7 +453,10 @@ export const studentMenuItems = [
         path: "/student/browseinternships/allopportunities",
       },
       { text: "Saved", path: "/student/browseinternships/saved" },
-      { text: "Company Details", path: "/student/browseinternships/companydetails" },
+      {
+        text: "Company Details",
+        path: "/student/browseinternships/companydetails",
+      },
     ],
   },
   {
@@ -386,7 +467,10 @@ export const studentMenuItems = [
         text: "Active Applications",
         path: "/student/myapplications/activeapplications",
       },
-      { text: "Accepted / Rejected", path: "/student/myapplications/acceptedrejected" },
+      {
+        text: "Accepted / Rejected",
+        path: "/student/myapplications/acceptedrejected",
+      },
       {
         text: "Applications History",
         path: "/student/myapplications/applicationshistory",
@@ -402,8 +486,14 @@ export const studentMenuItems = [
     text: "Logbook",
     //   icon: <AccountBalanceWalletIcon />,
     children: [
-      { text: "Daily / Weekly Entries", path: "/student/logbook/dailyweeklyentries" },
-      { text: "Attachments & Proofs", path: "/student/logbook/attachmentsproofs" },
+      {
+        text: "Daily / Weekly Entries",
+        path: "/student/logbook/dailyweeklyentries",
+      },
+      {
+        text: "Attachments & Proofs",
+        path: "/student/logbook/attachmentsproofs",
+      },
       {
         text: "Faculty Feedback",
         path: "/student/logbook/facultyfeedback",
@@ -426,7 +516,10 @@ export const studentMenuItems = [
     text: "Transcripts & Credits",
     //   icon: <AccountBalanceWalletIcon />,
     children: [
-      { text: "Credit Summary", path: "/student/transcriptscredits/creditsummary" },
+      {
+        text: "Credit Summary",
+        path: "/student/transcriptscredits/creditsummary",
+      },
       {
         text: "Request Re-evaluation",
         path: "/student/transcriptscredits/requestreevaluation",
@@ -460,7 +553,10 @@ export const studentMenuItems = [
     //   icon: <AccountBalanceWalletIcon />,
     children: [
       { text: "FAQs", path: "/student/helpfaqs/faqs" },
-      { text: "Support Chat / Raise Ticket", path: "/student/helpfaqs/supportchat" },
+      {
+        text: "Support Chat / Raise Ticket",
+        path: "/student/helpfaqs/supportchat",
+      },
     ],
   },
   {
@@ -468,7 +564,10 @@ export const studentMenuItems = [
     //   icon: <AccountBalanceWalletIcon />,
     children: [
       { text: "Personal Info", path: "/student/profiledocuments/personalinfo" },
-      { text: "Resume & ID Proofs", path: "/student/profiledocuments/resumeidproofs" },
+      {
+        text: "Resume & ID Proofs",
+        path: "/student/profiledocuments/resumeidproofs",
+      },
       { text: "Skill Tags", path: "/student/profiledocuments/skilltags" },
     ],
   },

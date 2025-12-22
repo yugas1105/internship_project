@@ -66,16 +66,6 @@ const RegisterCollege = () => {
       }
     }
 
-    if (reqFormData.mou_fileId) {
-      reqFormData.mouDocs = [
-        {
-          fileId: reqFormData.mou_fileId,
-          uploadedBy: reqFormData.mou_uploadedBy || null,
-          date: reqFormData.mou_date || new Date(),
-        },
-      ];
-    }
-
     if (userId) {
       reqFormData.facultyContacts = userId;
     }
@@ -264,70 +254,6 @@ const RegisterCollege = () => {
                 name="approved"
                 label="Is Approved? (true / false)"
                 placeholder="false"
-              />
-            </Grid>
-
-            <Grid
-              item
-              size={{
-                sm: 12,
-              }}
-            >
-              <Typography
-                variant="subtitle2"
-                sx={{ fontWeight: 600, color: "#374151" }}
-              >
-                MoU Details (Optional)
-              </Typography>
-            </Grid>
-
-            <Grid
-              item
-              size={{
-                sm: 12,
-                md: 6,
-                lg: 4,
-              }}
-            >
-              <TextField
-                fullWidth
-                size="small"
-                name="mou_fileId"
-                label="MoU File ID or Path"
-              />
-            </Grid>
-
-            <Grid
-              item
-              size={{
-                sm: 12,
-                md: 6,
-                lg: 4,
-              }}
-            >
-              <TextField
-                fullWidth
-                size="small"
-                name="mou_uploadedBy"
-                label="Uploaded By (User ID)"
-              />
-            </Grid>
-
-            <Grid
-              item
-              size={{
-                sm: 12,
-                md: 6,
-                lg: 4,
-              }}
-            >
-              <TextField
-                fullWidth
-                size="small"
-                name="mou_date"
-                label="MoU Upload Date"
-                type="date"
-                InputLabelProps={{ shrink: true }}
               />
             </Grid>
 

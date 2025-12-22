@@ -1,4 +1,5 @@
 import {
+  Avatar,
   Box,
   Button,
   Card,
@@ -14,36 +15,47 @@ import { useNavigate } from "react-router-dom";
 import { registeruser } from "../apiCalls/UserApi.jsx";
 import { useMutation } from "@tanstack/react-query";
 import { useAlert } from "../components/CustomAlert.jsx";
+import { useState } from "react";
+import PhotoCamera from "@mui/icons-material/PhotoCamera";
 
 const Register = () => {
   const navigate = useNavigate();
   const { showAlert } = useAlert();
+  const [profileImage, setProfileImage] = useState(null);
 
   const registerMutation = useMutation({
     mutationFn: registeruser,
-    onSuccess: (response, variables) => {
-      showAlert("Registered Successfully!", "success");
+   onSuccess: (response, variables) => {
+  showAlert("Registered Successfully!", "success");
 
-        const userId = response?.data?._id;
+  const user = response?.data;
 
-        console.log(userId);
-      const userRole = response?.data?.role;
-      const Name = variables.name;
-      const Phone = variables.phone;
-      const Email = variables.email;
+  console.log("REGISTER RESPONSE USER:", user);
 
-      if (userRole === "college") {
-        navigate("/registercollege", {
-          state: { userId, Name, Phone, Email },
-        });
-      } else if (userRole === "industry") {
-        navigate("/registerindustry", {
-          state: { userId, Name, Phone, Email },
-        });
-      } else {
-        navigate("/");
-      }
-    },
+  const userId = user?._id;
+  const userRole = user?.role;
+
+  const Name = variables.get("name");
+  const Phone = variables.get("phone");
+  const Email = variables.get("email");
+
+  if (userRole === "college") {
+    navigate("/registercollege", {
+      state: { userId, Name, Phone, Email },
+    });
+  } 
+  else if (userRole === "industry") {
+    navigate("/registerindustry", {
+      state: { userId, Name, Phone, Email },
+    });
+  } 
+  else {
+    console.warn("Unknown role:", userRole);
+    navigate("/");
+  }
+},
+
+
     onError: (error) => {
       const backendMsg =
         error?.response?.data?.message ||
@@ -55,10 +67,15 @@ const Register = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const formData = new FormData(e.target);
-    const reqFormData = Object.fromEntries(formData.entries());
 
-    registerMutation.mutate(reqFormData);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+
+    if (profileImage) {
+      formData.append("profileImage", profileImage);
+    }
+
+    registerMutation.mutate(formData);
   };
 
   return (
@@ -75,8 +92,8 @@ const Register = () => {
       <Card
         sx={{
           width: 450,
-          p: 4,
-          borderRadius: "18px",
+          padding: "15px 20px 15px 20px",
+          borderRadius: "8px",
           boxShadow: "0 4px 25px rgba(0,0,0,0.18)",
         }}
       >
@@ -98,7 +115,7 @@ const Register = () => {
           sx={{
             display: "flex",
             flexDirection: "column",
-            gap: 2.5,
+            gap: 2.3,
           }}
         >
           <TextField
@@ -190,7 +207,23 @@ const Register = () => {
             </RadioGroup>
           </FormControl>
 
-          <Box sx={{ display: "flex", justifyContent: "center", mt: 1 }}>
+          <Box sx={{ display: "flex", justifyContent: "center" }}>
+            <Button
+              variant="outlined"
+              component="label"
+              startIcon={<PhotoCamera />}
+            >
+              Choose Profile Image
+              <input
+                type="file"
+                hidden
+                accept="image/*"
+                onChange={(e) => setProfileImage(e.target.files[0])}
+              />
+            </Button>
+          </Box>
+
+          <Box sx={{ display: "flex", justifyContent: "center" }}>
             <Button
               variant="contained"
               type="submit"
@@ -199,7 +232,7 @@ const Register = () => {
                 backgroundColor: "#010b4eff",
                 color: "#f4f7ffff",
                 fontWeight: "bold",
-                py: 1.2,
+                // py: 1.2,
                 borderRadius: "10px",
                 "&:hover": { backgroundColor: "#098c2aff" },
               }}
@@ -215,7 +248,6 @@ const Register = () => {
               textAlign: "center",
               color: "#0F172A",
               cursor: "pointer",
-              mt: 1,
               "&:hover": { textDecoration: "underline", color: "#6279ffff" },
             }}
           >

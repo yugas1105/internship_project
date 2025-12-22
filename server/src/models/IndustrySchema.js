@@ -19,17 +19,6 @@ const IndustrySchema = new mongoose.Schema(
         uploadedAt: Date,
       },
     ],
-    moUs: [
-      {
-        college: {
-          type: mongoose.Schema.Types.ObjectId,
-          ref: "college",
-          default: "",
-        },
-        docId: { type: String, default: "" },
-        signedAt: { type: Date, default: "" },
-      },
-    ],
     apiPublicKey: { type: String }, // optional for API integration
     tags: [String],
     metadata: mongoose.Schema.Types.Mixed,

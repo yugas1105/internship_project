@@ -28,6 +28,7 @@ import {
 } from "./src/routes/InternshipRoutes.js";
 import { notificationRouter } from "./src/routes/NotificationRoutes.js";
 import path from "path";
+import { mousRouter } from "./src/routes/MousRoutes.js";
 
 const serverApp = express();
 serverApp.use(cors());
@@ -49,9 +50,12 @@ serverApp.use("/api", certificateRouter);
 serverApp.use("/api", notificationRouter);
 serverApp.use("/api", skillmoduleRouter);
 serverApp.use("/api", surveyRouter);
+serverApp.use("/api", mousRouter);
 
-serverApp.use("/Uploadimages", express.static(path.join(process.cwd(), "Uploadimages")));
-
+serverApp.use(
+  "/Uploadimages",
+  express.static(path.join(process.cwd(), "Uploadimages"))
+);
 
 serverApp.listen(5001, () => {
   console.log("Server is running on port 5001");

@@ -12,17 +12,6 @@ const CollegeSchema = new mongoose.Schema(
     contactPhone: { type: String },
     facultyContacts: { type: mongoose.Schema.Types.ObjectId, ref: "user" }, // faculty / coordinators
     approved: { type: Boolean, default: false },
-    mouDocs: [
-      {
-        fileId: String,
-        uploadedBy: {
-          type: mongoose.Schema.Types.ObjectId,
-          ref: "user",
-          default: null
-        },
-        date: Date,
-      },
-    ],
     metadata: mongoose.Schema.Types.Mixed,
   },
   { timestamps: true }
