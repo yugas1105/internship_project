@@ -4,8 +4,8 @@ import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
 import Box from "@mui/material/Box";
 import PendingAndProcessing from "./tabs/PendingAndProcessing.jsx";
-import Rejected from "./tabs/Rejected.jsx";
-import Accepted from "./tabs/Accepted.jsx";
+import ActiveColleges from "./tabs/ActiveColleges.jsx";
+import RejectedColleges from "./tabs/RejectedColleges.jsx";
 
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -57,13 +57,13 @@ export default function BasicTabs() {
         </Tabs>
       </Box>
       <CustomTabPanel value={value} index={0}>
-        <PendingAndProcessing/>
+        <PendingAndProcessing />
       </CustomTabPanel>
       <CustomTabPanel value={value} index={1}>
-        <Accepted/>
+        <ActiveColleges />
       </CustomTabPanel>
       <CustomTabPanel value={value} index={2}>
-        <Rejected/>
+        <RejectedColleges />
       </CustomTabPanel>
     </Box>
   );

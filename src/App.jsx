@@ -57,6 +57,7 @@ import CollegeProfile from "./pages/college/CollegeProfile.jsx";
 import FacultyProfile from "./pages/faculty/FacultyProfile.jsx";
 import StudentProfile from "./pages/student/StudentProfile.jsx";
 import PageNotFound from "./pages/PageNotFound.jsx";
+import MouDetails from "./pages/industry/companyprofile/tabs/MouDetails.jsx";
 
 function App() {
   let { userData, isLogin } = useSelector((state) => state.user);
@@ -64,7 +65,7 @@ function App() {
     <>
       <Routes>
         <Route path="/" element={<Login />} />
-        <Route path="/register" element={<Register/>} />
+        <Route path="/register" element={<Register />} />
         <Route path="/registercollege" element={<RegisterCollege />} />
         <Route path="/registerindustry" element={<RegisterIndustry />} />
 
@@ -126,37 +127,61 @@ function App() {
 
         {isLogin && userData?.role == "faculty" ? (
           <Route path="/faculty" element={<MainLayout />}>
-            <Route index element={<Navigate to="/faculty/facultydashboard" replace />} />
+            <Route
+              index
+              element={<Navigate to="/faculty/facultydashboard" replace />}
+            />
             <Route path="facultydashboard" element={<FacultyDashboard />} />
             <Route path="profile" element={<FacultyProfile />} />
             <Route path="students/*" element={<Students />} />
-            <Route path="internshipapprovals/*" element={<InternshipApprovals />} />
+            <Route
+              path="internshipapprovals/*"
+              element={<InternshipApprovals />}
+            />
             <Route path="logbookreviews/*" element={<LogbookReviews />} />
-            <Route path="skillmodulemanagement/*" element={<SkillModuleManagement />} />
+            <Route
+              path="skillmodulemanagement/*"
+              element={<SkillModuleManagement />}
+            />
             <Route path="reports/*" element={<FacultyReports />} />
-            <Route path="mouindustryconnect/*" element={<MoUAndIndustryConnect />} />
+            <Route
+              path="mouindustryconnect/*"
+              element={<MoUAndIndustryConnect />}
+            />
             <Route path="profile/*" element={<Profile />} />
           </Route>
         ) : null}
 
         {isLogin && userData?.role == "student" ? (
-           <Route path="/student" element={<MainLayout />}>
-            <Route index element={<Navigate to="/student/studentdashboard" replace />} />
+          <Route path="/student" element={<MainLayout />}>
+            <Route
+              index
+              element={<Navigate to="/student/studentdashboard" replace />}
+            />
             <Route path="studentdashboard" element={<StudentDashboard />} />
             <Route path="profile" element={<StudentProfile />} />
             <Route path="browseinternships/*" element={<BrowseInternships />} />
             <Route path="myinternships/" element={<MyInternships />} />
             <Route path="myapplications/*" element={<MyApplications />} />
             <Route path="trackskills/*" element={<TrackSkills />} />
-            <Route path="profiledocuments/*" element={<ProfileAndDocuments />} />
+            <Route
+              path="profiledocuments/*"
+              element={<ProfileAndDocuments />}
+            />
             <Route path="logbook/*" element={<Logbooks />} />
-            <Route path="transcriptscredits/*" element={<TranscriptsAndCredits />} />
-            <Route path="reportscertificates/*" element={<ReportsCertificates />} />
+            <Route
+              path="transcriptscredits/*"
+              element={<TranscriptsAndCredits />}
+            />
+            <Route
+              path="reportscertificates/*"
+              element={<ReportsCertificates />}
+            />
             <Route path="helpfaqs/*" element={<HelpAndFAQs />} />
           </Route>
         ) : null}
 
-       <Route path="*" element={<PageNotFound />} />
+        <Route path="*" element={<PageNotFound />} />
       </Routes>
     </>
   );

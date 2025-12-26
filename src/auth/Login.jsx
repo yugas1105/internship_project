@@ -24,7 +24,7 @@ const Login = () => {
       const roleRoutes = {
         student: "/student",
         faculty: "/faculty",
-        college: "/college",
+        college: "/college", 
         industry: "/industry",
         govt: "/govt",
       };
@@ -47,7 +47,6 @@ const Login = () => {
 
     loginMutation.mutate(loginData);
   };
-
  
   return (
     <Box
@@ -57,7 +56,7 @@ const Login = () => {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        backgroundColor: "#bcc6e3ff", // navy background
+        backgroundColor: "#bcc6e3ff",
       }}
     >
       <Card

@@ -18,12 +18,9 @@ export const createMou = async (mouData) => {
 export const fetchMou = async () => {
   const aInstance = createInstance();
   try {
-    const response = await aInstance.get(
-      "fetchmou",
-      {
-        headers: { "Content-Type": "application/json" },
-      }
-    );
+    const response = await aInstance.get("fetchmou", {
+      headers: { "Content-Type": "application/json" },
+    });
 
     return response.data;
   } catch (error) {
@@ -43,6 +40,70 @@ export const fetchMouByCompany = async (companyId) => {
         headers: { "Content-Type": "application/json" },
       }
     );
+    return response.data;
+  } catch (error) {
+    console.log("Axios error status:", error?.response?.status);
+    console.log("Axios error data:", error?.response?.data);
+    throw error;
+  }
+};
+
+export const fetchMouByCollege = async (collegeId) => {
+  const aInstance = createInstance();
+
+  try {
+    const response = await aInstance.post(
+      "fetchmousbycollege",
+      { collegeId },
+      {
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.log("Axios error status:", error?.response?.status);
+    console.log("Axios error data:", error?.response?.data);
+    throw error;
+  }
+};
+
+export const updateMouStatus = async ({ mouId, status }) => {
+  const aInstance = createInstance();
+  try {
+    const response = await aInstance.put(
+      "updatemoustatus",
+      { mouId, status },
+      {
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.log("Axios error status:", error?.response?.status);
+    console.log("Axios error data:", error?.response?.data);
+    throw error;
+  }
+};
+
+export const uploadMouDocs = async ({ mouId, docName, files }) => {
+  const aInstance = createInstance();
+
+  try {
+    const formData = new FormData();
+    formData.append("mouId", mouId);
+    formData.append("docName", docName);
+
+    files.forEach((file) => {
+      formData.append("mouDocs", file);
+    });
+
+    const response = await aInstance.put("/uploadmoudocs", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+
     return response.data;
   } catch (error) {
     console.log("Axios error status:", error?.response?.status);

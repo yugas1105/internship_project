@@ -25,36 +25,33 @@ const Register = () => {
 
   const registerMutation = useMutation({
     mutationFn: registeruser,
-   onSuccess: (response, variables) => {
-  showAlert("Registered Successfully!", "success");
+    onSuccess: (response, variables) => {
+      showAlert("Registered Successfully!", "success");
 
-  const user = response?.data;
+      const user = response?.data;
 
-  console.log("REGISTER RESPONSE USER:", user);
+      console.log("REGISTER RESPONSE USER:", user);
 
-  const userId = user?._id;
-  const userRole = user?.role;
+      const userId = user?._id;
+      const userRole = user?.role;
 
-  const Name = variables.get("name");
-  const Phone = variables.get("phone");
-  const Email = variables.get("email");
+      const Name = variables.get("name");
+      const Phone = variables.get("phone");
+      const Email = variables.get("email");
 
-  if (userRole === "college") {
-    navigate("/registercollege", {
-      state: { userId, Name, Phone, Email },
-    });
-  } 
-  else if (userRole === "industry") {
-    navigate("/registerindustry", {
-      state: { userId, Name, Phone, Email },
-    });
-  } 
-  else {
-    console.warn("Unknown role:", userRole);
-    navigate("/");
-  }
-},
-
+      if (userRole === "college") {
+        navigate("/registercollege", {
+          state: { userId, Name, Phone, Email },
+        });
+      } else if (userRole === "industry") {
+        navigate("/registerindustry", {
+          state: { userId, Name, Phone, Email },
+        });
+      } else {
+        console.warn("Unknown role:", userRole);
+        navigate("/");
+      }
+    },
 
     onError: (error) => {
       const backendMsg =

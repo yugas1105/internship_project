@@ -10,7 +10,6 @@ import {
   ListItemText,
   Typography,
   Avatar,
-  Stack,
   Button,
 } from "@mui/material";
 import CustomTable from "../../../components/CustomTable";
@@ -19,10 +18,10 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchCompany } from "../../../apiCalls/IndustryApi.jsx";
 import LinkIcon from "@mui/icons-material/Link";
 import PersonIcon from "@mui/icons-material/Person";
-import { createMou } from "../../../apiCalls/MousApi.jsx";
+import { createMou, fetchMouByCollege } from "../../../apiCalls/MousApi.jsx";
 import { useAlert } from "../../../components/CustomAlert.jsx";
 import { useSelector } from "react-redux";
-import { fetchMou } from "../../../apiCalls/MousApi.jsx";
+import AutorenewIcon from "@mui/icons-material/Autorenew";
 
 const PendingMoUs = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -38,9 +37,16 @@ const PendingMoUs = () => {
   });
 
   const { data: mous = [], refetch: refetchMou } = useQuery({
-    queryKey: ["mous"],
-    queryFn: fetchMou,
+    queryKey: ["mous", collegeId],
+    queryFn: () => fetchMouByCollege(collegeId),
+    enabled: !!collegeId,
   });
+
+  const getMouStatusForCompany = (companyId) => {
+    const mou = mous.find((m) => m.companyId?._id === companyId);
+    return mou?.status || null;
+  };
+  
   const industries = data?.data || data || [];
 
   const handleSelect = async (industry) => {
@@ -127,57 +133,75 @@ const PendingMoUs = () => {
             <Typography>No companies found</Typography>
           ) : (
             <List>
-              {industries.map((industry, index) => (
-                <React.Fragment key={industry._id}>
-                  <ListItem disablePadding>
-                    <ListItemButton sx={{ alignItems: "center" }}>
-                      {/* LEFT: Profile Image */}
-                      <Avatar
-                        src={industry.contactPerson?.profileImage || ""}
-                        alt={industry.contactPerson?.name || "User"}
-                        sx={{ width: 40, height: 40, mr: 2 }}
-                      >
-                        <PersonIcon />
-                      </Avatar>
+              {industries.map((industry, index) => {
+                const mouStatus = getMouStatusForCompany(industry._id);
 
-                      <ListItemText
-                        sx={{ flex: 1 }}
-                        primary={
-                          <Typography variant="subtitle1" fontWeight={350}>
-                            {industry.name}
-                          </Typography>
-                        }
-                        secondary={
-                          <>
-                            {industry.address && (
+                return (
+                  <React.Fragment key={industry._id}>
+                    <ListItem disablePadding>
+                      <ListItemButton sx={{ alignItems: "center" }}>
+                        <Avatar
+                          src={industry.contactPerson?.profileImage || ""}
+                          alt={industry.contactPerson?.name || "User"}
+                          sx={{ width: 40, height: 40, mr: 2 }}
+                        >
+                          <PersonIcon />
+                        </Avatar>
+
+                        <ListItemText
+                          sx={{ flex: 1 }}
+                          primary={
+                            <Typography variant="subtitle1" fontWeight={350}>
+                              {industry.name}
+                            </Typography>
+                          }
+                          secondary={
+                            industry.address && (
                               <Typography
                                 variant="caption"
                                 color="text.secondary"
                               >
                                 {industry.address}
                               </Typography>
-                            )}
-                          </>
-                        }
-                      />
+                            )
+                          }
+                        />
 
-                      <Button
-                        variant="outlined"
-                        size="small"
-                        startIcon={<LinkIcon />}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleSelect(industry);
-                        }}
-                      >
-                        Connect
-                      </Button>
-                    </ListItemButton>
-                  </ListItem>
+                        {/* ✅ BUTTON LOGIC */}
+                        {mouStatus ? (
+                          <Button
+                            variant="outlined"
+                            size="small"
+                            disabled
+                            startIcon={
+                              mouStatus === "Pending" ||
+                              mouStatus === "Processing" ? (
+                                <AutorenewIcon />
+                              ) : null
+                            }
+                          >
+                            {mouStatus}
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="outlined"
+                            size="small"
+                            startIcon={<LinkIcon />}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleSelect(industry);
+                            }}
+                          >
+                            Connect
+                          </Button>
+                        )}
+                      </ListItemButton>
+                    </ListItem>
 
-                  {index !== industries.length - 1 && <Divider />}
-                </React.Fragment>
-              ))}
+                    {index !== industries.length - 1 && <Divider />}
+                  </React.Fragment>
+                );
+              })}
             </List>
           )}
         </DialogContent>

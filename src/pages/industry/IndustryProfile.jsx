@@ -207,7 +207,10 @@ const IndustryProfile = () => {
             overflow: "hidden",
           }}
         >
-          <LandscapeDetail label="API Public Key" value={profile.apiPublicKey} />
+          <LandscapeDetail
+            label="API Public Key"
+            value={profile.apiPublicKey}
+          />
         </Box>
 
         {/* Tags */}
@@ -252,11 +255,7 @@ const IndustryProfile = () => {
         >
           {verificationDocs.length ? (
             verificationDocs.map((doc, i) => (
-              <LandscapeDetail
-                key={i}
-                label="File ID"
-                value={doc.fileId}
-              />
+              <LandscapeDetail key={i} label="File ID" value={doc.fileId} />
             ))
           ) : (
             <LandscapeDetail label="Documents" value="Not Provided" />
@@ -291,27 +290,6 @@ const IndustryProfile = () => {
           </Typography>
         </Box>
 
-        {/* MoUs */}
-        <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>
-          MoU Details
-        </Typography>
-        <Box
-          sx={{
-            border: "1px solid rgba(148,163,184,0.5)",
-            borderRadius: 2,
-            overflow: "hidden",
-          }}
-        >
-          {moUs.length ? (
-            moUs.map((m, i) => (
-              <LandscapeDetail label="MoU File ID" value={m.fileId} key={i} />
-            ))
-          ) : (
-            <LandscapeDetail label="MoUs" value="Not Provided" />
-          )}
-        </Box>
-
-        {/* Footer */}
         <Box
           sx={{
             mt: 3.5,
