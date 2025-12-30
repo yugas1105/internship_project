@@ -86,22 +86,21 @@ export const updateMouStatus = async ({ mouId, status }) => {
   }
 };
 
-export const uploadMouDocs = async ({ mouId, docName, files }) => {
+export const uploadMouDocs = async ({ mouId, documents }) => {
   const aInstance = createInstance();
 
   try {
     const formData = new FormData();
-    formData.append("mouId", mouId);
-    formData.append("docName", docName);
 
-    files.forEach((file) => {
-      formData.append("mouDocs", file);
+    formData.append("mouId", mouId);
+
+    documents.forEach((doc, index) => {
+      formData.append("docNames[]", doc.docName);
+      formData.append("mouDocs", doc.file);
     });
 
     const response = await aInstance.put("/uploadmoudocs", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
+      headers: { "Content-Type": "multipart/form-data" },
     });
 
     return response.data;

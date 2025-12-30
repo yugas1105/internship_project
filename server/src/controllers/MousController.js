@@ -77,7 +77,7 @@ let fetchMOUsByCompany = async (req, res) => {
         "collegeId",
         "name contactEmail contactPhone address district state"
       )
-      .populate("companyId", "name contactEmail website")
+      .populate("companyId", "name contactEmail website address tags" )
       .populate("uploadedBy", "name email")
       .sort({ approachDate: -1 });
 
@@ -86,6 +86,7 @@ let fetchMOUsByCompany = async (req, res) => {
     res.status(500).json(error.message);
   }
 };
+
 
 // fetch MOUs by college
 const fetchMouByCollege = async (req, res) => {
@@ -97,7 +98,7 @@ const fetchMouByCollege = async (req, res) => {
     }
 
     const mous = await MOUs.find({ collegeId })
-      .populate("companyId", "name contactEmail website")
+      .populate("companyId")
       .populate(
         "collegeId",
         "name contactEmail contactPhone address district state"
@@ -147,40 +148,39 @@ const updateMouStatus = async (req, res) => {
 
 const uploadMouDocs = async (req, res) => {
   try {
-    const { mouId, docName } = req.body;
+    const { mouId } = req.body;
 
-    if (!mouId) {
-      return res.status(400).json({ message: "mouId is required" });
+    // ALWAYS treat docNames as array
+    const docNames = Array.isArray(req.body.docNames)
+      ? req.body.docNames
+      : [req.body.docNames];
+
+    if (!mouId || !req.files?.length) {
+      return res.status(400).json({ message: "Invalid data" });
     }
 
-    if (!req.files || req.files.length === 0) {
-      return res.status(400).json({ message: "No files uploaded" });
-    }
-
-    // Get uploaded file names
-    const uploadedFiles = req.files.map((file) => file.filename);
+    const docs = req.files.map((file, index) => ({
+      uploadedDocs: file.filename,
+      docName: docNames[index], //  ONLY input value
+      docURL: `/Uploadimages/MOUs/${file.filename}`,
+    }));
 
     const result = await MOUs.findByIdAndUpdate(
       mouId,
-      {
-        docName,
-        $push: { mouDocs: { $each: uploadedFiles } },
-        status: "Accepted",
-      },
+      { $push: { mouDocs: { $each: docs } } },
       { new: true }
     );
 
     res.status(200).json({
-      message: "MoU documents uploaded successfully",
+      message: "Documents uploaded successfully",
       data: result,
     });
   } catch (error) {
-    res.status(500).json({
-      message: "Failed to upload MoU documents",
-      error: error.message,
-    });
+    res.status(500).json({ message: error.message });
   }
 };
+
+
 
 export {
   createMou,

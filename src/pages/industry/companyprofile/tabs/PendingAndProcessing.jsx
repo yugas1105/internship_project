@@ -65,7 +65,7 @@ const PendingAndProcessing = () => {
             onClick={() => {
               if (row.status === "Pending") {
                 updateStatus(
-                  { mouId: row._id, status: "Processing" },
+                  { mouId: row._id, status: "Pending" },
                   {
                     onSuccess: () => {
                       navigate("/industry/companyprofile/details", {

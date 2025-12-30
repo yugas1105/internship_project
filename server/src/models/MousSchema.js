@@ -20,12 +20,13 @@ const MousSchema = new mongoose.Schema({
     enum: ["Pending", "Processing", "Rejected", "Accepted"],
     default: "Pending",
   },
-  mouDocs: {
-    type: [String],
-    default: [],
-  },
-  docURL: { type: String },
-  docName: { type: String },
+  mouDocs: [
+    {
+      uploadedDocs: { type: String },
+      docName: { type: String },
+      docURL: { type: String },
+    },
+  ],
   signedAt: { type: Date },
   uploadedBy: {
     type: mongoose.Schema.Types.ObjectId,

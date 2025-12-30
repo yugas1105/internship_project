@@ -1,5 +1,5 @@
 import express from "express";
-import {uploadMouDocsMiddleware} from "../middleware/MOUsUpload.js";
+import { uploadMouDocsMiddleware } from "../middleware/MOUsUpload.js";
 import {
   createMou,
   deleteMou,
@@ -23,7 +23,7 @@ mousRouter.post("/fetchmousbycollege", fetchMouByCollege);
 
 mousRouter.put(
   "/uploadmoudocs",
-  uploadMouDocsMiddleware.array("mouDocs", 5),
+  uploadMouDocsMiddleware.array("mouDocs"),
   uploadMouDocs
 );
 

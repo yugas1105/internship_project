@@ -17,12 +17,14 @@ const MouDetails = () => {
   const { showAlert } = useAlert();
 
   const [currentStatus, setCurrentStatus] = useState(
-  mouData?.status || "Pending"
-);
+    mouData?.status || "Pending"
+  );
 
   const [showUploadSection, setShowUploadSection] = useState(false);
   const [docName, setDocName] = useState("");
   const [mouDocs, setMouDocs] = useState([]);
+
+  const [documents, setDocuments] = useState([{ docName: "", file: null }]);
 
   const { mutate: updateStatus, isLoading } = useMutation({
     mutationFn: updateMouStatus,
@@ -31,35 +33,32 @@ const MouDetails = () => {
     },
   });
 
- const handleStatusChange = (status) => {
-  updateStatus(
-    { mouId: mouData._id, status },
-    {
-      onSuccess: () => {
-        setCurrentStatus(status);
+  const handleStatusChange = (status) => {
+    updateStatus(
+      { mouId: mouData._id, status },
+      {
+        onSuccess: () => {
+          setCurrentStatus(status);
 
-        if (status === "Accepted") {
-          showAlert("MOU Uploaded Successfully", "success");
+          if (status === "Accepted") {
+            showAlert("MOU Uploaded Successfully", "success");
 
-         
-          navigate("/industry/companyprofile/mouspartnerships", {
-            state: { tabIndex: 1 },
-          });
-        }
+            navigate("/industry/companyprofile/mouspartnerships", {
+              state: { tabIndex: 1 },
+            });
+          }
 
-        if (status === "Rejected") {
-          showAlert("MOU Rejected", "error");
+          if (status === "Rejected") {
+            showAlert("MOU Rejected", "error");
 
-         
-          navigate("/industry/companyprofile/mouspartnerships", {
-            state: { tabIndex: 2 },
-          });
-        }
-      },
-    }
-  );
-};
-
+            navigate("/industry/companyprofile/mouspartnerships", {
+              state: { tabIndex: 2 },
+            });
+          }
+        },
+      }
+    );
+  };
 
   const { mutate: uploadDocs, isLoading: uploading } = useMutation({
     mutationFn: uploadMouDocs,
@@ -68,27 +67,47 @@ const MouDetails = () => {
     },
   });
 
-  const handleFileChange = (e) => {
-    const files = Array.from(e.target.files);
+  const handleAddRow = () => {
+    setDocuments((prev) => [...prev, { docName: "", file: null }]);
+  };
 
-    // PDF only (extra frontend safety)
-    const pdfFiles = files.filter((file) => file.type === "application/pdf");
+  const handleDocNameChange = (index, value) => {
+    const updated = [...documents];
+    updated[index].docName = value;
+    setDocuments(updated);
+  };
 
-    setMouDocs(pdfFiles);
+  const handleFileChange = (index, file) => {
+    if (file?.type !== "application/pdf") return;
+
+    const updated = [...documents];
+    updated[index].file = file;
+    setDocuments(updated);
   };
 
   const handleUploadDocs = () => {
+    const validDocs = documents.filter((d) => d.docName && d.file);
+    if (validDocs.length === 0) return;
+
     uploadDocs(
       {
         mouId: mouData._id,
-        docName,
-        files: mouDocs,
+        documents: validDocs,
       },
       {
         onSuccess: () => {
-          handleStatusChange("Accepted");
+          updateStatus(
+            { mouId: mouData._id, status: "Accepted" },
+            {
+              onSuccess: () => {
+                showAlert("MOU Accepted & Documents Uploaded", "success");
 
-          setShowUploadSection(false);
+                navigate("/industry/companyprofile/mouspartnerships", {
+                  state: { tabIndex: 1 },
+                });
+              },
+            }
+          );
         },
       }
     );
@@ -136,7 +155,7 @@ const MouDetails = () => {
                 color="success"
                 disabled={isLoading}
                 onClick={() => {
-                  handleStatusChange("Processing");
+                  setCurrentStatus("Processing");
                   setShowUploadSection(true);
                 }}
               >
@@ -147,7 +166,7 @@ const MouDetails = () => {
                 size="small"
                 variant="contained"
                 color="error"
-                disabled={isLoading}
+                disabled={isLoading || uploading}
                 onClick={() => handleStatusChange("Rejected")}
               >
                 Reject
@@ -157,48 +176,92 @@ const MouDetails = () => {
 
           {/* Accepted */}
           {currentStatus === "Accepted" && (
-            <Chip label="MOU Accepted" color="success" size="medium" />
+            <Chip
+              label="MOU Accepted"
+              color="success"
+              size="medium"
+              sx={{ mt: 4 }}
+            />
           )}
 
           {/* Rejected */}
           {currentStatus === "Rejected" && (
-            <Chip label="MOU Rejected" color="error" size="medium" />
+            <Chip
+              label="MOU Rejected"
+              color="error"
+              size="medium"
+              sx={{ mt: 4, width: "150px" }}
+            />
           )}
         </Stack>
 
-        {showUploadSection && currentStatus !== "Accepted" && (
+        {currentStatus === "Processing" && showUploadSection && (
           <Stack spacing={2} sx={{ mt: 4 }}>
             <Typography variant="subtitle1" fontWeight={600}>
               Upload MoU Documents (PDF)
             </Typography>
 
-            <input
-              type="text"
-              placeholder="Document Name"
-              value={docName}
-              onChange={(e) => setDocName(e.target.value)}
-            />
+            {documents.map((doc, index) => (
+              <Stack
+                key={index}
+                direction="row"
+                spacing={2}
+                alignItems="center"
+              >
+                <input
+                  type="text"
+                  placeholder="Document Name"
+                  value={doc.docName}
+                  onChange={(e) => handleDocNameChange(index, e.target.value)}
+                />
 
-            <input
-              type="file"
-              accept="application/pdf"
-              multiple
-              onChange={handleFileChange}
-            />
-
-            {mouDocs.map((file, i) => (
-              <Chip key={i} label={file.name} />
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  onChange={(e) => handleFileChange(index, e.target.files[0])}
+                />
+              </Stack>
             ))}
 
             <Button
+              variant="outlined"
+              onClick={handleAddRow}
+              sx={{ width: "fit-content" }}
+            >
+              + Add Another Document
+            </Button>
+
+            <Button
               variant="contained"
-              disabled={uploading || !docName || mouDocs.length === 0}
+              disabled={
+                uploading || documents.some((d) => !d.docName || !d.file)
+              }
               onClick={handleUploadDocs}
             >
-              Upload Documents & Accept
+              Upload Documents
             </Button>
           </Stack>
         )}
+
+        <Typography
+          variant="body2"
+          sx={{
+            mt: 3,
+            display: "inline-flex",
+            alignItems: "center",
+            cursor: "pointer",
+            color: "#374151",
+            fontWeight: 500,
+            transition: "color 0.2s ease, transform 0.2s ease",
+            "&:hover": {
+              color: "#1d4ed8",
+              transform: "translateX(-2px)",
+            },
+          }}
+          onClick={() => navigate("/industry/companyprofile/mouspartnerships")}
+        >
+          ← Go Back
+        </Typography>
       </Grid>
     </Grid>
   );

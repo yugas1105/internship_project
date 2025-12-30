@@ -5,13 +5,20 @@ import { useNavigate } from "react-router-dom";
 import { loginuser } from "../apiCalls/UserApi.jsx";
 import { useMutation } from "@tanstack/react-query";
 import { useAlert } from "../components/CustomAlert.jsx";
-// import Register from "./Register.jsx";
+import InputAdornment from "@mui/material/InputAdornment";
+import IconButton from "@mui/material/IconButton";
+import Visibility from "@mui/icons-material/Visibility";
+import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import { useState } from "react";
 
+// import Register from "./Register.jsx";
 
 const Login = () => {
   const dispatcher = useDispatch();
   const navigate = useNavigate();
-  const {showAlert} = useAlert();
+  const { showAlert } = useAlert();
+
+  const [showPassword, setShowPassword] = useState(false);
 
   const loginMutation = useMutation({
     mutationFn: loginuser,
@@ -24,14 +31,13 @@ const Login = () => {
       const roleRoutes = {
         student: "/student",
         faculty: "/faculty",
-        college: "/college", 
+        college: "/college",
         industry: "/industry",
         govt: "/govt",
       };
 
       navigate(roleRoutes[userRole] || "/govt");
       showAlert("Login Successfull", "success");
-
     },
     onError: (error) => {
       const backendMsg =
@@ -47,7 +53,7 @@ const Login = () => {
 
     loginMutation.mutate(loginData);
   };
- 
+
   return (
     <Box
       sx={{
@@ -107,11 +113,23 @@ const Login = () => {
           />
 
           <TextField
-            type="password"
+            type={showPassword ? "text" : "password"}
             name="password"
             label="Enter password"
             variant="outlined"
             fullWidth
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    edge="end"
+                  >
+                    {showPassword ? <VisibilityOff /> : <Visibility />}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
             sx={{
               "& .MuiOutlinedInput-root": {
                 color: "#0F172A",
