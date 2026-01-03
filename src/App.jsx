@@ -57,7 +57,6 @@ import CollegeProfile from "./pages/college/CollegeProfile.jsx";
 import FacultyProfile from "./pages/faculty/FacultyProfile.jsx";
 import StudentProfile from "./pages/student/StudentProfile.jsx";
 import PageNotFound from "./pages/PageNotFound.jsx";
-import MouDetails from "./pages/industry/companyprofile/tabs/MouDetails.jsx";
 
 function App() {
   let { userData, isLogin } = useSelector((state) => state.user);

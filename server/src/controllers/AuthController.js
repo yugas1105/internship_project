@@ -7,6 +7,7 @@ import { Industry } from "../models/IndustrySchema.js";
 import { Auditlog } from "../models/AuditlogSchema.js";
 import { Survey } from "../models/SurveySchema.js";
 import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
 
 //User Controller
 let createUser = async (req, res) => {
@@ -171,6 +172,130 @@ const updateProfileImage = async (req, res) => {
   }
 };
 
+//Create Faculty User
+const createFacultyUserWithCollege = async (req, res) => {
+  try {
+    const { name, email, password, phone, collegeId, meta, twoFA, FCMToken } =
+      req.body;
+
+    /* ---------- VALIDATION ---------- */
+    if (!name || !email || !password || !collegeId) {
+      return res.status(400).json({
+        message: "name, email, password and collegeId are required",
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(collegeId)) {
+      return res.status(400).json({
+        message: "Invalid collegeId format",
+      });
+    }
+
+    /* ---------- COLLEGE CHECK ---------- */
+    const college = await College.findById(collegeId);
+    if (!college) {
+      return res.status(404).json({
+        message: "College not found",
+      });
+    }
+
+    /* ---------- EMAIL CHECK ---------- */
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({
+        message: "Email already exists",
+      });
+    }
+
+    /* ---------- HASH PASSWORD ---------- */
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    /* ---------- GET PROFILE IMAGE FROM MULTER ---------- */
+    const profileImage = req.file ? req.file.path.replace(/\\/g, "/") : "";
+
+    /* ---------- CREATE FACULTY ---------- */
+    const facultyUser = await User.create({
+      name,
+      email,
+      password: hashedPassword,
+      phone,
+      role: "faculty",
+      profileImage, //  correct
+      meta,
+      twoFA,
+      FCMToken,
+      verified: true,
+    });
+
+    /* ---------- SAFE ARRAY INIT ---------- */
+    if (!Array.isArray(college.facultyContacts)) {
+      college.facultyContacts = [];
+    }
+
+    /* ---------- LINK FACULTY ---------- */
+    college.facultyContacts.push(facultyUser._id);
+    await college.save();
+
+    /* ---------- RESPONSE ---------- */
+    res.status(201).json({
+      message: "Faculty user created and linked with college successfully",
+      faculty: {
+        _id: facultyUser._id,
+        name: facultyUser.name,
+        email: facultyUser.email,
+        phone: facultyUser.phone,
+        profileImage: facultyUser.profileImage,
+      },
+      college: {
+        _id: college._id,
+        name: college.name,
+      },
+    });
+  } catch (error) {
+    console.error("Create Faculty Error:", error);
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+const fetchFacultyByCollege = async (req, res) => {
+  try {
+    const { collegeId } = req.body;
+
+    if (!collegeId) {
+      return res.status(400).json({ message: "collegeId is required" });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(collegeId)) {
+      return res.status(400).json({ message: "Invalid collegeId format" });
+    }
+
+    // 1️⃣ Get college (only to read faculty IDs)
+    const college = await College.findById(collegeId).select("facultyContacts");
+
+    if (!college) {
+      return res.status(404).json({ message: "College not found" });
+    }
+
+    // 2️⃣ Fetch ONLY faculty users
+    const facultyList = await User.find({
+      _id: { $in: college.facultyContacts },
+      role: "faculty",
+    }).select("name email phone profileImage meta FCMToken");
+
+    res.status(200).json({
+      data: facultyList,
+      message: "Faculty fetched successfully",
+    });
+  } catch (error) {
+    console.error("Fetch Faculty Error:", error);
+    res.status(500).json({
+      message: "Failed to fetch faculty",
+    });
+  }
+};
+
 //Auditlog Controller
 const createAuditLog = async (req, res) => {
   let reqdata = req.body;
@@ -304,4 +429,6 @@ export {
   deleteSurvey,
   updateSurvey,
   updateProfileImage,
+  createFacultyUserWithCollege,
+  fetchFacultyByCollege,
 };

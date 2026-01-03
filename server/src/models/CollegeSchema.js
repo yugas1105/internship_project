@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 
 const CollegeSchema = new mongoose.Schema(
   {
-    
     name: { type: String, required: true, index: true },
     code: { type: String, required: true, index: true, unique: true },
     address: { type: String },
@@ -10,7 +9,7 @@ const CollegeSchema = new mongoose.Schema(
     state: { type: String, index: true },
     contactEmail: { type: String },
     contactPhone: { type: String },
-    facultyContacts: { type: mongoose.Schema.Types.ObjectId, ref: "user" }, // faculty / coordinators
+    facultyContacts: [{ type: mongoose.Schema.Types.ObjectId, ref: "user" },], // faculty / coordinators
     approved: { type: Boolean, default: false },
     metadata: mongoose.Schema.Types.Mixed,
   },
