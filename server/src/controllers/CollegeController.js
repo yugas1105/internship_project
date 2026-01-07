@@ -1,6 +1,8 @@
 import { College } from "../models/CollegeSchema.js";
 import { Certification } from "../models/CertificateSchema.js";
 import { SkillModule } from "../models/SkillModuleSchema.js";
+import { SkillAssignment } from "../models/SkillAssignmentSchema.js";
+import { SkillSubmission } from "../models/SkillSubmissionSchema.js";
 
 //College Controller
 const createCollege = async (req, res) => {
@@ -209,6 +211,132 @@ let deleteSkillModule = async (req, res) => {
   }
 };
 
+// Skill Assignment Controllers
+
+const createSkillAssignment = async (req, res) => {
+  let reqData = req.body;
+  try {
+    let result = await SkillAssignment.create(reqData);
+    res.status(200).json({
+      data: result,
+      message: "Skill Assigned!",
+    });
+  } catch (error) {
+    res.status(500).json(error);
+  }
+};
+
+const fetchSkillAssignment = async (req, res) => {
+  try {
+    let result = await SkillAssignment.find();
+    res.status(200).json({
+      data: result,
+      message: "SkillModule Details Fetched!",
+    });
+  } catch (error) {
+    res.status(500).json(error);
+  }
+};
+
+const updateSkillAssignment = async (req, res) => {
+  try {
+    const { skillAssignmentId, ...skillAssignmentData } = req.body;
+
+    const result = await SkillAssignment.findByIdAndUpdate(
+      skillAssignmentId,
+      { $set: skillAssignmentData },
+      { new: true, runValidators: true }
+    );
+
+    res.status(200).json({
+      data: result,
+      message: "Assigned Skills updated successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error updating Skill Assignments",
+      error: error.message,
+    });
+  }
+};
+
+let deleteSkillAssignment = async (req, res) => {
+  try {
+    let { skillAssignmentId } = req.body;
+    let result = await SkillAssignment.findByIdAndDelete({
+      _id: skillAssignmentId,
+    });
+    res.status(200).json({
+      message: "Skill Assignment Deleted",
+    });
+  } catch (error) {
+    res.status(500).json(error);
+  }
+};
+
+// Skill Submission Controllers
+
+const createSkillSubmission = async (req, res) => {
+   let reqData = req.body;
+  try {
+    let result = await SkillSubmission.create(reqData);
+    res.status(200).json({
+      data: result,
+      message: "Skill Submitted!",
+    });
+  } catch (error) {
+    res.status(500).json(error);
+  }
+}
+
+const fetchSkillSubmission = async (req, res) => {
+  try {
+    let result = await SkillSubmission.find();
+    res.status(200).json({
+      data: result,
+      message: "Skill Submission Details Fetched!",
+    });
+  } catch (error) {
+    res.status(500).json(error);
+  }
+};
+
+const updateSkillSubmission = async (req, res) => {
+  try {
+    const { skillSubmissionId, ...skillSubmissionData } = req.body;
+
+    const result = await SkillSubmission.findByIdAndUpdate(
+      skillSubmissionId,
+      { $set: skillSubmissionData },
+      { new: true, runValidators: true }
+    );
+
+    res.status(200).json({
+      data: result,
+      message: "Skills Submitted updated successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error updating Skill Submission",
+      error: error.message,
+    });
+  }
+};
+
+let deleteSkillSubmission = async (req, res) => {
+  try {
+    let { skillSubmissionId } = req.body;
+    let result = await SkillSubmission.findByIdAndDelete({
+      _id: skillSubmissionId,
+    });
+    res.status(200).json({
+      message: "Skill Submission Deleted",
+    });
+  } catch (error) {
+    res.status(500).json(error);
+  }
+};
+
 export {
   createCollege,
   fetchCollege,
@@ -223,4 +351,12 @@ export {
   fetchSkillModule,
   updateSkillModule,
   deleteSkillModule,
+  createSkillAssignment,
+  fetchSkillAssignment,
+  updateSkillAssignment,
+  deleteSkillAssignment,
+  createSkillSubmission,
+  fetchSkillSubmission,
+  updateSkillSubmission,
+  deleteSkillSubmission
 };

@@ -11,7 +11,9 @@ import {
 import {
   certificateRouter,
   collegeRouter,
+  skillassignmentRouter,
   skillmoduleRouter,
+  skillsubmissionRouter,
 } from "./src/routes/CollegeRoutes.js";
 import {
   assessmentRouter,
@@ -51,6 +53,8 @@ serverApp.use("/api", notificationRouter);
 serverApp.use("/api", skillmoduleRouter);
 serverApp.use("/api", surveyRouter);
 serverApp.use("/api", mousRouter);
+serverApp.use("/api", skillassignmentRouter);
+serverApp.use("/api", skillsubmissionRouter);
 
 serverApp.use(
   "/Uploadimages",

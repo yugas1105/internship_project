@@ -12,6 +12,7 @@ const SkillModuleSchema = new mongoose.Schema(
       default: "intro",
     },
     author: { type: mongoose.Schema.Types.ObjectId, ref: "user" }, // faculty or govt
+    college: { type: mongoose.Schema.Types.ObjectId, ref: "user" }, // college
     content: [{ type: mongoose.Schema.Types.Mixed }], // e.g. lessons, quizzes (store minimal)
     assessments: [{ questionDescription: String, maxMarks: Number }],
     published: { type: Boolean, default: false },

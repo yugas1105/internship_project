@@ -179,7 +179,7 @@ const CreateNewModule = () => {
 
       {/* CONTENT PREVIEW */}
       <Paper sx={{ mt: 4, p: 2 }}>
-        <Typography variant="h6">Content Preview</Typography>
+        <Typography variant="h6">Content</Typography>
         <List>
           {content.map((item, i) => (
             <ListItem key={i}>
@@ -191,7 +191,7 @@ const CreateNewModule = () => {
 
       {/* ASSESSMENTS PREVIEW */}
       <Paper sx={{ mt: 3, p: 2 }}>
-        <Typography variant="h6">Assessments Preview</Typography>
+        <Typography variant="h6">Assessments</Typography>
         <List>
           {assessments.map((q, i) => (
             <ListItem key={i}>
