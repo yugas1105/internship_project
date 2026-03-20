@@ -1,178 +1,244 @@
-import { Box, Button, Card, TextField, Typography } from "@mui/material";
-import { useDispatch } from "react-redux";
-import { loginUser } from "../reduxwork/UserSlice.jsx";
+import {
+  Box,
+  Button,
+  Card,
+  TextField,
+  Typography,
+  InputAdornment,
+  IconButton,
+} from "@mui/material";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { loginuser } from "../apiCalls/UserApi.jsx";
-import { useMutation } from "@tanstack/react-query";
-import { useAlert } from "../components/CustomAlert.jsx";
-import InputAdornment from "@mui/material/InputAdornment";
-import IconButton from "@mui/material/IconButton";
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
-import { useState } from "react";
-
-// import Register from "./Register.jsx";
+import { useDispatch } from "react-redux";
+import { loginUser } from "../reduxwork/UserSlice.jsx";
+import { loginuser } from "../apiCalls/UserApi.jsx";
 
 const Login = () => {
-  const dispatcher = useDispatch();
   const navigate = useNavigate();
-  const { showAlert } = useAlert();
-
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const loginMutation = useMutation({
-    mutationFn: loginuser,
-    onSuccess: (response) => {
-      const user = response.data;
-      const userRole = user.role;
+  const dispatch = useDispatch();
 
-      dispatcher(loginUser(user));
-
-      const roleRoutes = {
-        student: "/student",
-        faculty: "/faculty",
-        college: "/college",
-        industry: "/industry",
-        govt: "/govt",
-      };
-
-      navigate(roleRoutes[userRole] || "/govt");
-      showAlert("Login Successfull", "success");
-    },
-    onError: (error) => {
-      const backendMsg =
-        error?.response?.data?.message || error.message || "Login failed";
-      showAlert(backendMsg, "error");
-    },
-  });
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
     const formData = new FormData(e.target);
     const loginData = Object.fromEntries(formData.entries());
 
-    loginMutation.mutate(loginData);
+    try {
+      const res = await loginuser(loginData);
+
+      const user = res.data;
+
+      dispatch(loginUser(user));
+
+      // role-based navigation
+      if (user.role === "student") navigate("/student");
+      else if (user.role === "faculty") navigate("/faculty");
+      else if (user.role === "college") navigate("/college");
+      else if (user.role === "industry") navigate("/industry");
+      else navigate("/");
+    } catch (error) {
+      console.log(error);
+      alert(error?.response?.data?.message || "Login failed");
+    }
   };
 
   return (
-    <Box
-      sx={{
-        height: "100vh",
-        width: "100%",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        backgroundColor: "#bcc6e3ff",
-      }}
-    >
-      <Card
+    <Box sx={{ display: "flex", height: "100vh" }}>
+      {/* LEFT SIDE */}
+      <Box
         sx={{
-          borderRadius: "16px",
-          width: 400,
-          p: 3,
-          boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
+          flex: 2,
+          display: { xs: "none", md: "flex" },
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          background: "#0A2342",
+          color: "white",
+          p: 6,
         }}
       >
-        <Box
-          component="form"
-          onSubmit={handleSubmit}
+        <Typography variant="h3" fontWeight={700} mb={2}>
+          Prashikshan
+        </Typography>
+
+        <Typography
+          variant="h6"
+          sx={{ opacity: 0.8, textAlign: "center", maxWidth: 400 }}
+        >
+          Learn. Build. Grow. Your journey to success starts here 🚀
+        </Typography>
+      </Box>
+
+      {/* RIGHT SIDE */}
+      <Box
+        sx={{
+          flex: 2,
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          backgroundColor: "#f8fafc",
+        }}
+      >
+        <Card
           sx={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 3,
+            width: 440,
+            p: 4,
+            borderRadius: 4,
+            boxShadow: "0 20px 40px rgba(0,0,0,0.1)",
           }}
         >
-          <Typography
-            variant="h5"
-            sx={{
-              fontWeight: "bold",
-              color: "#0F172A", // navy heading
-              textAlign: "center",
-              mb: 1,
-            }}
+          <Box
+            component="form"
+            onSubmit={handleSubmit}
+            sx={{ display: "flex", flexDirection: "column", gap: 2 }}
           >
-            User Login
-          </Typography>
+            {/* Title */}
+            <Typography
+              variant="h5"
+              fontWeight={700}
+              textAlign="center"
+              color="#111827"
+              sx={{ mb: 2 }}
+            >
+              Welcome Back 👋
+            </Typography>
 
-          <TextField
-            type="email"
-            name="email"
-            label="Enter your email"
-            variant="outlined"
-            fullWidth
-            sx={{
-              "& .MuiOutlinedInput-root": {
-                color: "#0F172A",
-                "& fieldset": { borderColor: "#0F172A" },
-                "&:hover fieldset": { borderColor: "#014e2fff" },
-                "&.Mui-focused fieldset": { borderColor: "#014e2fff" },
-              },
-              "& .MuiInputLabel-root": { color: "#0F172A" },
-              "& .MuiInputLabel-root.Mui-focused": { color: "#014e2fff" },
-            }}
-          />
+            {/* Email */}
+            <TextField name="email" label="Email address" fullWidth />
 
-          <TextField
-            type={showPassword ? "text" : "password"}
-            name="password"
-            label="Enter password"
-            variant="outlined"
-            fullWidth
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    edge="end"
-                  >
-                    {showPassword ? <VisibilityOff /> : <Visibility />}
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }}
-            sx={{
-              "& .MuiOutlinedInput-root": {
-                color: "#0F172A",
-                "& fieldset": { borderColor: "#0F172A" },
-                "&:hover fieldset": { borderColor: "#014e2fff" },
-                "&.Mui-focused fieldset": { borderColor: "#014e2fff" },
-              },
-              "& .MuiInputLabel-root": { color: "#014e2fff" },
-              "& .MuiInputLabel-root.Mui-focused": { color: "#014e2fff" },
-            }}
-          />
+            {/* Password */}
+            <TextField
+              type={showPassword ? "text" : "password"}
+              name="password"
+              label="Password"
+              fullWidth
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => setShowPassword((prev) => !prev)}
+                    >
+                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
 
-          <Box sx={{ display: "flex", justifyContent: "center" }}>
+            {/* Options */}
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                fontSize: 10,
+              }}
+            >
+              <Typography sx={{ cursor: "pointer" }}>Remember me</Typography>
+              <Typography
+                sx={{
+                  cursor: "pointer",
+                  color: "#3276c9",
+                  fontWeight: 180,
+                  "&:hover": {
+                    textDecoration: "underline",
+                  },
+                }}
+              >
+                Forgot password?
+              </Typography>
+            </Box>
+
+            {/* Login Button */}
             <Button
               type="submit"
+              fullWidth
               variant="contained"
               sx={{
-                backgroundColor: "#010b4eff",
-                color: "#f4f7ffff",
-                fontWeight: "bold",
-                width: "120px",
-                "&:hover": { backgroundColor: "#098c2aff" },
+                py: 1.2,
+                borderRadius: 2,
+                fontWeight: 600,
+                background: "#3276c9",
+                transition: "0.3s",
+                "&:hover": {
+                  transform: "translateY(-2px)",
+                  boxShadow: "0 10px 20px rgba(0,0,0,0.2)",
+                },
               }}
             >
               Login
             </Button>
-          </Box>
 
-          <Typography
-            variant="caption"
-            onClick={() => navigate("/register")}
-            sx={{
-              textAlign: "center",
-              color: "#0F172A",
-              cursor: "pointer",
-              fontWeight: "bold",
-              "&:hover": { textDecoration: "underline", color: "#6279ffff" },
-            }}
-          >
-            Don't have an account? Register here
-          </Typography>
-        </Box>
-      </Card>
+            {/* Divider */}
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+              }}
+            >
+              <Box sx={{ flex: 1, height: 1, bgcolor: "#e5e7eb" }} />
+              <Typography variant="caption">OR</Typography>
+              <Box sx={{ flex: 1, height: 1, bgcolor: "#e5e7eb" }} />
+            </Box>
+
+            {/* Google Button */}
+            <Button
+              fullWidth
+              variant="outlined"
+              sx={{
+                textTransform: "none",
+                borderRadius: 2,
+                py: 1.2,
+                fontWeight: 500,
+                display: "flex",
+                gap: 1.5,
+                justifyContent: "center",
+                alignItems: "center",
+                borderColor: "#e5e7eb",
+                backgroundColor: "#fff",
+                color: "#111827",
+                "&:hover": {
+                  backgroundColor: "#f9fafb",
+                  borderColor: "#d1d5db",
+                  transform: "translateY(-1px)",
+                  boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+                },
+              }}
+            >
+              <img
+                src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                alt="google"
+                style={{ width: 20, height: 20 }}
+              />
+              Continue with Google
+            </Button>
+
+            {/* Register */}
+            <Typography textAlign="center" fontSize={14}>
+              Don’t have an account?{" "}
+              <span
+                style={{
+                  color: "#3276c9",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+                onClick={() => navigate("/register")}
+                onMouseEnter={(e) =>
+                  (e.target.style.textDecoration = "underline")
+                }
+                onMouseLeave={(e) => (e.target.style.textDecoration = "none")}
+              >
+                Register
+              </span>
+            </Typography>
+          </Box>
+        </Card>
+      </Box>
     </Box>
   );
 };

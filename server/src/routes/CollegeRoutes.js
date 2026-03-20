@@ -14,7 +14,9 @@ import {
   fetchCollege,
   fetchProfileById,
   fetchSkillAssignment,
+  fetchSkillAssignmentByStudent,
   fetchSkillModule,
+  fetchSkillModulesByFaculty,
   fetchSkillSubmission,
   updateCertificate,
   updateCollege,
@@ -42,6 +44,7 @@ const skillmoduleRouter = express.Router();
 
 skillmoduleRouter.post("/createskillmodule", createSkillModule);
 skillmoduleRouter.get("/fetchskillmodule", fetchSkillModule);
+skillmoduleRouter.post("/fetchskillmodulesbyfaculty", fetchSkillModulesByFaculty);
 skillmoduleRouter.put("/updateskillmodule", updateSkillModule);
 skillmoduleRouter.delete("/deleteskillmodule", deleteSkillModule);
 
@@ -49,6 +52,7 @@ const skillassignmentRouter = express.Router();
 
 skillassignmentRouter.post("/createskillassignment", createSkillAssignment);
 skillassignmentRouter.get("/fetchskillassignment", fetchSkillAssignment);
+skillassignmentRouter.post("/fetchskillassignmentbystudent", fetchSkillAssignmentByStudent);
 skillassignmentRouter.delete("/deleteskillassignment", deleteSkillAssignment);
 skillassignmentRouter.put("/updateskillassignment", updateSkillAssignment);
 

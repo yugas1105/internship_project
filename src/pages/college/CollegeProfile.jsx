@@ -111,6 +111,11 @@ const CollegeProfile = () => {
         >
           <Stack direction="row" spacing={2} alignItems="center">
             <Avatar
+              src={
+                userData?.profileImage
+                  ? `http://localhost:5001/${userData.profileImage}`
+                  : ""
+              }
               sx={{
                 width: 70,
                 height: 70,
@@ -120,7 +125,7 @@ const CollegeProfile = () => {
                 fontFamily: "Poppins, sans-serif",
               }}
             >
-              {initials}
+              {!userData?.profileImage && initials}
             </Avatar>
 
             <Box>

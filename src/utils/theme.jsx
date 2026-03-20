@@ -60,7 +60,7 @@ const theme = createTheme({
           borderRadius: 0,
           paddingLeft: 20,
           "&:hover": {
-            backgroundColor: "rgba(0,184,217,0.12)", // Aqua hover
+            backgroundColor: "rgba(0,184,217,0.22)", // Aqua hover
           },
           "&.Mui-selected": {
             backgroundColor: "rgba(0,184,217,0.22)",

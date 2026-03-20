@@ -9,6 +9,7 @@ import {
   fetchApplication,
   fetchLogbookEntry,
   fetchStudent,
+  fetchStudentsForFaculty,
   updateApplication,
   updateLogbookEntry,
   updateStudent,
@@ -19,6 +20,7 @@ import { uploadStudentDocs } from "../middleware/StudentUpload.js";
 const studentRouter = express.Router();
 
 studentRouter.post("/fetchstudent", fetchStudent);
+studentRouter.post("/fetchstudentforfaculty", fetchStudentsForFaculty);
 studentRouter.post("/createstudentwithcollege", createStudentWithCollege);
 studentRouter.put("/updatestudent", updateStudent);
 studentRouter.delete("/deletestudent", deleteStudent);

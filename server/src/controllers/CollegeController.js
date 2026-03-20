@@ -175,6 +175,25 @@ const fetchSkillModule = async (req, res) => {
   }
 };
 
+
+const fetchSkillModulesByFaculty = async (req, res) => {
+  try {
+    const { facultyId } = req.body;
+
+    const result = await SkillModule.find({ author: facultyId });
+
+    res.status(200).json({
+      data: result,
+      message: "Faculty Skill Modules Fetched!",
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching modules",
+      error,
+    });
+  }
+};
+
 const updateSkillModule = async (req, res) => {
   try {
     const { skillModuleId, ...skillModuleData } = req.body;
@@ -233,6 +252,25 @@ const fetchSkillAssignment = async (req, res) => {
       data: result,
       message: "SkillModule Details Fetched!",
     });
+  } catch (error) {
+    res.status(500).json(error);
+  }
+};
+
+const fetchSkillAssignmentByStudent = async (req, res) => {
+  try {
+    const { studentId } = req.body;
+
+    console.log(studentId);
+    const result = await SkillAssignment.find({ student: studentId })
+      .populate("skillModule")
+      .populate("assignedBy");
+
+    res.status(200).json({
+      data: result,
+      message: "Assigned Skills Fetched!",
+    });
+
   } catch (error) {
     res.status(500).json(error);
   }
@@ -349,10 +387,12 @@ export {
   deleteCertificate,
   createSkillModule,
   fetchSkillModule,
+  fetchSkillModulesByFaculty,
   updateSkillModule,
   deleteSkillModule,
   createSkillAssignment,
   fetchSkillAssignment,
+  fetchSkillAssignmentByStudent,
   updateSkillAssignment,
   deleteSkillAssignment,
   createSkillSubmission,

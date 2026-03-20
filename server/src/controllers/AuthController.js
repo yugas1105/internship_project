@@ -2,8 +2,6 @@ import { User } from "../models/UserSchema.js";
 import { Student } from "../models/StudentSchema.js";
 import { College } from "../models/CollegeSchema.js";
 import { Industry } from "../models/IndustrySchema.js";
-// import {Faculty} from "../models/Faculty.js";
-// import {Govt} from "../models/Govt.js";
 import { Auditlog } from "../models/AuditlogSchema.js";
 import { Survey } from "../models/SurveySchema.js";
 import bcrypt from "bcryptjs";
@@ -110,7 +108,7 @@ const updateUser = async (req, res) => {
     const result = await User.findByIdAndUpdate(
       userId,
       { $set: updateData },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     if (!result) {
@@ -150,7 +148,7 @@ const updateProfileImage = async (req, res) => {
     const user = await User.findByIdAndUpdate(
       userId,
       { profileImage: filePath },
-      { new: true }
+      { new: true },
     );
 
     if (!user) {
@@ -162,6 +160,7 @@ const updateProfileImage = async (req, res) => {
     res.status(200).json({
       message: "Profile image updated successfully",
       profileImage: user.profileImage,
+      // user,
     });
   } catch (error) {
     console.error(error);
@@ -178,7 +177,6 @@ const createFacultyUserWithCollege = async (req, res) => {
     const { name, email, password, phone, collegeId, meta, twoFA, FCMToken } =
       req.body;
 
-    /* ---------- VALIDATION ---------- */
     if (!name || !email || !password || !collegeId) {
       return res.status(400).json({
         message: "name, email, password and collegeId are required",
@@ -191,7 +189,6 @@ const createFacultyUserWithCollege = async (req, res) => {
       });
     }
 
-    /* ---------- COLLEGE CHECK ---------- */
     const college = await College.findById(collegeId);
     if (!college) {
       return res.status(404).json({
@@ -199,7 +196,6 @@ const createFacultyUserWithCollege = async (req, res) => {
       });
     }
 
-    /* ---------- EMAIL CHECK ---------- */
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({
@@ -207,36 +203,30 @@ const createFacultyUserWithCollege = async (req, res) => {
       });
     }
 
-    /* ---------- HASH PASSWORD ---------- */
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    /* ---------- GET PROFILE IMAGE FROM MULTER ---------- */
     const profileImage = req.file ? req.file.path.replace(/\\/g, "/") : "";
 
-    /* ---------- CREATE FACULTY ---------- */
     const facultyUser = await User.create({
       name,
       email,
       password: hashedPassword,
       phone,
       role: "faculty",
-      profileImage, //  correct
+      profileImage,
       meta,
       twoFA,
       FCMToken,
       verified: true,
     });
 
-    /* ---------- SAFE ARRAY INIT ---------- */
     if (!Array.isArray(college.facultyContacts)) {
       college.facultyContacts = [];
     }
 
-    /* ---------- LINK FACULTY ---------- */
     college.facultyContacts.push(facultyUser._id);
     await college.save();
 
-    /* ---------- RESPONSE ---------- */
     res.status(201).json({
       message: "Faculty user created and linked with college successfully",
       faculty: {
@@ -271,14 +261,14 @@ const fetchFacultyByCollege = async (req, res) => {
       return res.status(400).json({ message: "Invalid collegeId format" });
     }
 
-    // 1️⃣ Get college (only to read faculty IDs)
+    // Get college (only to read faculty IDs)
     const college = await College.findById(collegeId).select("facultyContacts");
 
     if (!college) {
       return res.status(404).json({ message: "College not found" });
     }
 
-    // 2️⃣ Fetch ONLY faculty users
+    // Fetch ONLY faculty users
     const facultyList = await User.find({
       _id: { $in: college.facultyContacts },
       role: "faculty",
@@ -326,7 +316,7 @@ const updateAuditLog = async (req, res) => {
     const result = await Auditlog.findByIdAndUpdate(
       auditlogId,
       { $set: updateData },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     if (!result) {
@@ -387,7 +377,7 @@ const updateSurvey = async (req, res) => {
     const result = await Survey.findByIdAndUpdate(
       surveyId,
       { $set: surveyData },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     res.status(200).json({

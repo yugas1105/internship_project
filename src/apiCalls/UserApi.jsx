@@ -66,11 +66,13 @@ export const updateStudentProfileImage = async (userId, file) => {
     formData.append("userId", userId);
     formData.append("profileImage", file);
 
-    const response = await aInstance.put("updateprofileimage", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
+    const response = await aInstance.put("updateprofileimage", formData
+      // , {
+      // headers: {
+      //   "Content-Type": "multipart/form-data",
+      // },
+    // }
+  );
 
     return response.data;
   } catch (error) {

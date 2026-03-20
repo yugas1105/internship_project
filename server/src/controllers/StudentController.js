@@ -70,12 +70,10 @@ const createStudentWithCollege = async (req, res) => {
         return res.status(400).json({ message: `${field} is required` });
     }
 
-     const collegeDoc = await College.findById(body.collegeId);
-if (!collegeDoc) {
-  return res.status(404).json({ message: "College profile not found" });
-}
-
-
+    const collegeDoc = await College.findById(body.collegeId);
+    if (!collegeDoc) {
+      return res.status(404).json({ message: "College profile not found" });
+    }
 
     // Normalize email
     const email = body.email.toLowerCase();
@@ -148,7 +146,6 @@ if (!collegeDoc) {
       return body.dob ? new Date(body.dob) : undefined;
     })();
 
-    
     const studentPayload = {
       user: newUser._id,
       enrollmentNumber,
@@ -240,6 +237,37 @@ const fetchStudent = async (req, res) => {
   }
 };
 
+const fetchStudentsForFaculty = async (req, res) => {
+  const { facultyId } = req.body;
+
+  if (!facultyId) {
+    return res.status(400).json({ message: "facultyId is required" });
+  }
+
+  //  Find college using facultyContacts
+  const college = await College.findOne({
+    facultyContacts: facultyId,
+  });
+
+  if (!college) {
+    return res.status(404).json({
+      message: "Faculty not linked to any college",
+    });
+  }
+
+  // Fetch students of THAT college
+  const students = await Student.find({
+    collegeId: college._id,
+  })
+    .populate("user", "name email phone profileImage")
+    .select("user enrollmentNumber dob gender year program skills department address");
+
+  res.status(200).json({
+    data: students,
+    collegeId: college._id,
+  });
+};
+
 const updateStudent = async (req, res) => {
   let { studentId, ...studentData } = req.body;
   try {
@@ -274,10 +302,9 @@ const uploadStudentDocumentsController = async (req, res) => {
   try {
     const { studentId, enrollmentNumber } = req.body;
 
-       // build stored paths
+    // build stored paths
     const documentPaths = req.files.map(
-      (file) =>
-        `Uploadimages/students/${enrollmentNumber}/${file.filename}`
+      (file) => `Uploadimages/students/${enrollmentNumber}/${file.filename}`
     );
 
     const student = await Student.findByIdAndUpdate(
@@ -302,7 +329,6 @@ const uploadStudentDocumentsController = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 // --- Application Controller (unchanged) ---
 const createApplication = async (req, res) => {
@@ -419,6 +445,7 @@ const deleteLogbookEntry = async (req, res) => {
 export {
   createStudentWithCollege,
   fetchStudent,
+  fetchStudentsForFaculty,
   updateStudent,
   deleteStudent,
   createApplication,
@@ -429,5 +456,5 @@ export {
   fetchLogbookEntry,
   updateLogbookEntry,
   deleteLogbookEntry,
-  uploadStudentDocumentsController
+  uploadStudentDocumentsController,
 };

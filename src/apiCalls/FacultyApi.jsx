@@ -6,10 +6,7 @@ export const createFacultyWithCollege = async (facultyData) => {
   try {
     const response = await aInstance.post(
       "createfacultyuserwithcollege",
-      facultyData,
-      {
-        headers: { "Content-Type": "application/json" },
-      }
+      facultyData
     );
 
     return response.data;
@@ -24,13 +21,9 @@ export const fetchFacultyByCollege = async (collegeId) => {
   const aInstance = createInstance();
 
   try {
-    const response = await aInstance.post(
-      "fetchfacultybycollege",
-      { collegeId },
-      {
-        headers: { "Content-Type": "application/json" },
-      }
-    );
+    const response = await aInstance.post("fetchfacultybycollege", {
+      collegeId,
+    });
     return response.data;
   } catch (error) {
     console.log("Axios error status:", error?.response?.status);

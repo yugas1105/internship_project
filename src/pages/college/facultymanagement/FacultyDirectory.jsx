@@ -69,6 +69,10 @@ const FacultyDirectory = () => {
     { accessorKey: "name", header: "Faculty Name" },
     { accessorKey: "email", header: "Email" },
     { accessorKey: "phone", header: "Phone" },
+    {
+      accessorKey: "verified",
+      header: "Verified",
+    },
   ];
 
   return (

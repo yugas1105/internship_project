@@ -83,11 +83,23 @@ const MainLayout = () => {
             </Badge>
           </IconButton>
 
-          <Avatar
+          {/* <Avatar
             sx={{ ml: 2, cursor: "pointer" }}
             onClick={(e) => setAnchorEl(e.currentTarget)}
           >
             <PersonOutlineIcon />
+          </Avatar> */}
+
+          <Avatar
+            sx={{ ml: 2, cursor: "pointer" }}
+            onClick={(e) => setAnchorEl(e.currentTarget)}
+            src={
+              userData?.profileImage
+                ? `http://localhost:5001/${userData.profileImage}`
+                : ""
+            }
+          >
+            {!userData?.profileImage && userData?.name?.charAt(0)}
           </Avatar>
 
           <Menu
@@ -120,7 +132,7 @@ const MainLayout = () => {
         variant="persistent"
         open={open}
         sx={{
-          flexShrink: 0, 
+          flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: open ? drawerWidth : 0,
             overflowX: "hidden",

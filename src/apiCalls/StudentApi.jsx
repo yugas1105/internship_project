@@ -40,6 +40,23 @@ export const fetchStudentsWithCollege = async (collegeId) => {
   }
 };
 
+export const fetchStudentsWithFaculty = async (facultyId) => {
+  const aInstance = createInstance();
+
+  try {
+    const response = await aInstance.post("fetchstudentforfaculty", {
+      facultyId,
+    });
+
+    return response.data;
+  } catch (error) {
+    console.log("Axios error status:", error?.response?.status);
+    console.log("Axios error data:", error?.response?.data);
+
+    throw error;
+  }
+};
+
 export const uploadStudentDocuments = async (
   studentId,
   enrollmentNumber,

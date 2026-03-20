@@ -25,27 +25,30 @@ import EditIcon from "@mui/icons-material/Edit";
 import PhotoCamera from "@mui/icons-material/PhotoCamera";
 import IconButton from "@mui/material/IconButton";
 import { updateStudentProfileImage } from "../../apiCalls/UserApi.jsx";
+import { useDispatch } from "react-redux";
+import { loginUser } from "../../reduxwork/UserSlice.jsx";
 
 const StudentProfile = () => {
   const { userData } = useSelector((state) => state.user);
   const { showAlert } = useAlert();
   const [showUploadUI, setShowUploadUI] = useState(false);
   const studentData = userData?.profileKey;
+  const dispatch = useDispatch();
 
   const [profileImage, setProfileImage] = useState(
-    userData?.profileImage || ""
+    userData?.profileImage || "",
   );
   const [imageUploading, setImageUploading] = useState(false);
 
   const [skills, setSkills] = useState(
-    studentData?.skills?.map((s) => s.name) || []
+    studentData?.skills?.map((s) => s.name) || [],
   );
   const [skillLevel, setSkillLevel] = useState("Beginner");
   const [isEditingSkills, setIsEditingSkills] = useState(false);
 
   const [files, setFiles] = useState([]);
   const [uploadedDocs, setUploadedDocs] = useState(
-    studentData?.documents || []
+    studentData?.documents || [],
   );
   const [loading, setLoading] = useState(false);
 
@@ -65,7 +68,7 @@ const StudentProfile = () => {
       const res = await uploadStudentDocuments(
         studentData._id,
         studentData.enrollmentNumber,
-        files
+        files,
       );
 
       setUploadedDocs(res.documents);
@@ -87,7 +90,8 @@ const StudentProfile = () => {
 
       const res = await updateStudentProfileImage(userData._id, file);
 
-      setProfileImage(res.profileImage);
+      setProfileImage(res.user.profileImage);
+      dispatch(loginUser(res.user));
       showAlert("Profile image updated", "success");
     } catch (err) {
       showAlert("Failed to update profile image", "error");
@@ -148,7 +152,9 @@ const StudentProfile = () => {
             <Box sx={{ position: "relative", width: 110, mx: "auto" }}>
               <Avatar
                 src={
-                  profileImage ? `http://localhost:5001/${profileImage}` : ""
+                  profileImage
+                    ? `http://localhost:5001/${profileImage}`
+                    : ""
                 }
                 sx={{
                   width: 110,
@@ -160,27 +166,29 @@ const StudentProfile = () => {
                 {!profileImage && userData?.name?.charAt(0)}
               </Avatar>
 
-              <IconButton
-                component="label"
-                sx={{
-                  position: "absolute",
-                  bottom: 0,
-                  right: 0,
-                  bgcolor: "background.paper",
-                  boxShadow: 2,
-                  "&:hover": { bgcolor: "primary.light" },
-                }}
-                disabled={imageUploading}
-              >
-                <PhotoCamera fontSize="small" />
+              {!profileImage && (
+                <IconButton
+                  component="label"
+                  sx={{
+                    position: "absolute",
+                    bottom: 0,
+                    right: 0,
+                    bgcolor: "background.paper",
+                    boxShadow: 2,
+                    "&:hover": { bgcolor: "primary.light" },
+                  }}
+                  disabled={imageUploading}
+                >
+                  <PhotoCamera fontSize="small" />
 
-                <input
-                  type="file"
-                  hidden
-                  accept="image/*"
-                  onChange={handleProfileImageChange}
-                />
-              </IconButton>
+                  <input
+                    type="file"
+                    hidden
+                    accept="image/*"
+                    onChange={handleProfileImageChange}
+                  />
+                </IconButton>
+              )}
             </Box>
 
             <Typography fontWeight={700} mt={2}>
