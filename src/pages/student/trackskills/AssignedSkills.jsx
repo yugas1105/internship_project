@@ -8,11 +8,15 @@ import {
   Box,
   Chip,
   Divider,
+  CardActions,
+  Button,
 } from "@mui/material";
+import { useNavigate } from "react-router-dom";
 
 const AssignedSkills = () => {
   const { userData } = useSelector((state) => state.user);
   const studentId = userData?._id;
+  const navigator = useNavigate();
 
   const { data: assignmentsData } = useQuery({
     queryKey: ["assigned-skills", studentId],
@@ -21,8 +25,6 @@ const AssignedSkills = () => {
   });
 
   const assignments = assignmentsData?.data || [];
-
-  console.log("assignments", assignments);
 
   return (
     <>
@@ -81,7 +83,7 @@ const AssignedSkills = () => {
                   </Typography>
                 )}
 
-                <Chip
+                {/* <Chip
                   label={item.status}
                   color={
                     item.status === "assigned"
@@ -93,7 +95,7 @@ const AssignedSkills = () => {
                           : "success"
                   }
                   sx={{ mt: 2 }}
-                />
+                /> */}
 
                 {item.obtainedMarks !== undefined && (
                   <Typography sx={{ mt: 2 }}>
@@ -107,6 +109,15 @@ const AssignedSkills = () => {
                   </Typography>
                 )}
               </CardContent>
+              <CardActions
+                onClick={() =>
+                  navigator("/student/trackskills/assessmentdetails", {
+                    state: item,
+                  })
+                }
+              >
+                <Button variant="contained">Skill Module Details</Button>
+              </CardActions>
             </Card>
           ))
         )}

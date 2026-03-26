@@ -59,3 +59,16 @@ export const fetchSkillAssignmentByStudent = async ({ studentId }) => {
     throw error;
   }
 };
+
+export const createSkillSubmission = async (data) => {
+  const aInstance = createInstance();
+
+  try {
+    const response = await aInstance.post("createskillsubmission", data);
+    return response.data;
+  } catch (error) {
+    console.log("Axios error status:", error?.response?.status);
+    console.log("Axios error data:", error?.response?.data);
+    throw error;
+  }
+};

@@ -32,7 +32,7 @@ const theme = createTheme({
   },
 
   components: {
-    // ✅ Plain Professional AppBar (Option 3)
+    //  Plain Professional AppBar (Option 3)
     MuiAppBar: {
       styleOverrides: {
         colorPrimary: {
@@ -46,8 +46,8 @@ const theme = createTheme({
     MuiDrawer: {
       styleOverrides: {
         paper: {
-          backgroundColor: "#E7F4F6", // Light Aqua-gray
-          color: "#0A2342",
+          backgroundColor: "#70a8b1", //#70a8b1
+          color: "#fff",
           borderRight: "1px solid #C7D9DB",
         },
       },
@@ -60,14 +60,14 @@ const theme = createTheme({
           borderRadius: 0,
           paddingLeft: 20,
           "&:hover": {
-            backgroundColor: "rgba(0,184,217,0.22)", // Aqua hover
+            backgroundColor: "#0A2342", // Aqua hover
           },
           "&.Mui-selected": {
-            backgroundColor: "rgba(0,184,217,0.22)",
+            backgroundColor: "#0A2342",
             borderLeft: "4px solid #00B8D9",
             paddingLeft: 16,
             "&:hover": {
-              backgroundColor: "rgba(0,184,217,0.28)",
+              backgroundColor: "rgba(35, 41, 42, 0.28)",
             },
           },
         },

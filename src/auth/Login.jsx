@@ -14,11 +14,13 @@ import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import { useDispatch } from "react-redux";
 import { loginUser } from "../reduxwork/UserSlice.jsx";
 import { loginuser } from "../apiCalls/UserApi.jsx";
+import { useAlert } from "../components/CustomAlert.jsx";
 
 const Login = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { showAlert } = useAlert();
 
   const dispatch = useDispatch();
 
@@ -43,7 +45,7 @@ const Login = () => {
       else navigate("/");
     } catch (error) {
       console.log(error);
-      alert(error?.response?.data?.message || "Login failed");
+      showAlert("Login failed", "error");
     }
   };
 
@@ -138,12 +140,13 @@ const Login = () => {
                 fontSize: 10,
               }}
             >
-              <Typography sx={{ cursor: "pointer" }}>Remember me</Typography>
+              <Typography sx={{ cursor: "pointer",fontSize:12, }}>Remember me</Typography>
               <Typography
                 sx={{
                   cursor: "pointer",
-                  color: "#3276c9",
+                  color: "#70a8b1",
                   fontWeight: 180,
+                  fontSize:12,
                   "&:hover": {
                     textDecoration: "underline",
                   },
@@ -162,7 +165,7 @@ const Login = () => {
                 py: 1.2,
                 borderRadius: 2,
                 fontWeight: 600,
-                background: "#3276c9",
+                background: "#70a8b1",
                 transition: "0.3s",
                 "&:hover": {
                   transform: "translateY(-2px)",
@@ -223,7 +226,7 @@ const Login = () => {
               Don’t have an account?{" "}
               <span
                 style={{
-                  color: "#3276c9",
+                  color: "#70a8b1",
                   fontWeight: 600,
                   cursor: "pointer",
                 }}
