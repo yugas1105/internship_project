@@ -21,16 +21,12 @@ const InternshipPostingSchema = new mongoose.Schema(
     creditPoints: Number,
     stipend: { amount: Number, currency: { type: String, default: "INR" } },
     applicationDeadline: Date,
-    applicationMode: {
-      type: String,
-      enum: ["portal", "external"],
-      default: "portal",
-    },
+    
     additionalDocsRequired: [String],
     workflow: {
       // customizable workflow stages
-      requireFacultyApproval: { type: Boolean, default: true },
-      interviewRequired: { type: Boolean, default: false },
+      requireFacultyApproval: { type: Boolean, default: false },
+      interviewRequired: { type: Boolean, default: true },
     },
     status: {
       type: String,

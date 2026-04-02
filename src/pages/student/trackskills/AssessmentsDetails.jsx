@@ -16,6 +16,7 @@ import { useMutation } from "@tanstack/react-query";
 import { createSkillSubmission } from "../../../apiCalls/StudentModuleApi";
 import { useAlert } from "../../../components/CustomAlert";
 import { useSelector } from "react-redux";
+import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
 
 const AssessmentsDetails = () => {
   const skillData = useLocation().state;
@@ -26,6 +27,10 @@ const AssessmentsDetails = () => {
   const { showAlert } = useAlert();
   const navigator = useNavigate();
   const { userData } = useSelector((state) => state.user);
+  const totalQuestions = skillData?.skillModule?.assessments?.length;
+  const answered = Object.keys(responses).length;
+  const isAllAnswered = totalQuestions === answered;
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   let handleOpenDialog = () => {
     setopenDialog(true);
@@ -54,6 +59,17 @@ const AssessmentsDetails = () => {
   const handleSubmit = () => {
     if (!selectedQuestion || !answer.trim()) return;
 
+    const payload = {
+      assignment: skillData?._id,
+      student: userData?._id,
+      questionId: selectedQuestion._id,
+      answer,
+    };
+
+    //  API call one by one
+    mutate(payload);
+
+    //  update local UI instantly
     setResponses((prev) => ({
       ...prev,
       [selectedQuestion._id]: answer,
@@ -66,7 +82,10 @@ const AssessmentsDetails = () => {
     handleCloseDialog();
   };
 
-  // console.log("Skill Assignment:", skillData);
+  const handleFinalSubmit = () => {
+    setIsSubmitted(true); // disable button
+    showAlert("All responses submitted successfully!", "success");
+  };
   return (
     <>
       <Box>
@@ -74,8 +93,8 @@ const AssessmentsDetails = () => {
           variant="body2"
           sx={{
             mt: 3,
-            right:30,
-            position:"absolute",
+            right: 30,
+            position: "absolute",
             display: "inline-flex",
             alignItems: "center",
             cursor: "pointer",
@@ -118,45 +137,33 @@ const AssessmentsDetails = () => {
               <CardActions>
                 <Button
                   variant="text"
-                  sx={{ color: "teal" }}
+                  sx={{ color: responses[assessments._id] ? "green" : "teal" }}
                   onClick={() => {
                     setSelectedQuestion(assessments);
+                    setAnswer(responses[assessments._id] || "");
                     handleOpenDialog();
                   }}
                 >
-                  Submit answer
+                  {/* {responses[assessments._id] ? "Edit Response" : "Response"} */}
+                  {responses[assessments._id] ? (
+                    "Edit Response"
+                  ) : (
+                    <>
+                      Response{" "}
+                      <ArrowRightAltIcon sx={{ ml: 0.5, fontSize: 18 }} />
+                    </>
+                  )}
                 </Button>
               </CardActions>
             </Card>
           ))}
-          <Box>
-            <Button
-              variant="contained"
-              sx={{ mt: 3 }}
-              onClick={() => {
-                const payload = {
-                  assignment: skillData?._id,
-                  student: userData?._id,
-                  responses: Object.entries(responses).map(
-                    ([questionId, answer]) => ({
-                      questionId,
-                      answer,
-                    }),
-                  ),
-                };
-
-                mutate(payload);
-              }}
-              disabled={
-                Object.keys(responses).length ===
-                skillData?.skillModule?.assessments?.length
-                  ? "All Answers Submitted"
-                  : "Submit All Answers"
-              }
-            >
-              {isPending ? "Submitting..." : "Submit All Answers"}
-            </Button>
-          </Box>
+          <Button
+            variant="contained"
+            onClick={handleFinalSubmit}
+            disabled={!isAllAnswered || isSubmitted}
+          >
+            {isSubmitted ? "Submitted" : "Submit All"}
+          </Button>
         </Box>
 
         <Dialog open={openDialog} onClose={handleCloseDialog} fullWidth>
@@ -183,7 +190,7 @@ const AssessmentsDetails = () => {
               onClick={handleSubmit}
               disabled={!answer.trim() || isPending}
             >
-              Save Answer
+              Save Response
             </Button>
           </DialogActions>
         </Dialog>

@@ -44,6 +44,26 @@ export const createSkillAssignment = async (data) => {
   }
 };
 
+export const UpdateSkillAssignedStatus = async (
+  skillAssignmentId,
+  data
+) => {
+  let aInstance = createInstance();
+
+  try {
+    const response = await aInstance.put("updateskillassignment", {
+      skillAssignmentId, // ✅ REQUIRED
+      ...data,           // ✅ spread all fields
+    });
+
+    return response.data;
+  } catch (error) {
+    console.log("Axios error status:", error?.response?.status);
+    console.log("Axios error data:", error?.response?.data);
+    throw error;
+  }
+};
+
 export const fetchSkillAssignmentByStudent = async ({ studentId }) => {
   const aInstance = createInstance();
 
@@ -65,6 +85,21 @@ export const createSkillSubmission = async (data) => {
 
   try {
     const response = await aInstance.post("createskillsubmission", data);
+    return response.data;
+  } catch (error) {
+    console.log("Axios error status:", error?.response?.status);
+    console.log("Axios error data:", error?.response?.data);
+    throw error;
+  }
+};
+
+export const fetchSkillSubmissionsByStudent = async (studentId) => {
+  let aInstance = createInstance();
+
+  try {
+    const response = await aInstance.post("fetchskillsubmissionbystudent", {
+      studentId,
+    });
     return response.data;
   } catch (error) {
     console.log("Axios error status:", error?.response?.status);

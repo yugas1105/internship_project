@@ -98,7 +98,7 @@ const CollegeProfile = () => {
           backdropFilter: "blur(16px)",
           background:
             "linear-gradient(135deg, rgba(255,255,255,0.96), rgba(248,250,252,0.96))",
-          boxShadow: "0 18px 45px rgba(15,23,42,0.25)",
+          // boxShadow: "0 18px 45px rgba(15,23,42,0.25)",
         }}
       >
         {/* Header */}

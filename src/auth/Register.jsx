@@ -226,12 +226,17 @@ const Register = () => {
               type="submit"
               fullWidth
               sx={{
-                backgroundColor: "#010b4eff",
+                backgroundColor: "#70a8b1",
                 color: "#f4f7ffff",
                 fontWeight: "bold",
                 // py: 1.2,
                 borderRadius: "10px",
-                "&:hover": { backgroundColor: "#098c2aff" },
+                transition: "0.3s",
+                "&:hover": {
+                  transform: "translateY(-2px)",
+                  boxShadow: "0 10px 20px rgba(0,0,0,0.2)",
+                }
+                // "&:hover": { backgroundColor: "#098c2aff" },
               }}
             >
               Register
@@ -245,7 +250,7 @@ const Register = () => {
               textAlign: "center",
               color: "#0F172A",
               cursor: "pointer",
-              "&:hover": { textDecoration: "underline", color: "#6279ffff" },
+              "&:hover": { textDecoration: "underline", color: "#70a8b1" },
             }}
           >
             Already have an account? Login here

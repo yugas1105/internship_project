@@ -60,7 +60,7 @@ const updateCollege = async (req, res) => {
     const result = await College.findByIdAndUpdate(
       collegeId,
       { $set: collegeData },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     res.status(200).json({
@@ -120,7 +120,7 @@ const updateCertificate = async (req, res) => {
     const result = await Certification.findByIdAndUpdate(
       certificationId,
       { $set: certificationData },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     res.status(200).json({
@@ -175,7 +175,6 @@ const fetchSkillModule = async (req, res) => {
   }
 };
 
-
 const fetchSkillModulesByFaculty = async (req, res) => {
   try {
     const { facultyId } = req.body;
@@ -201,7 +200,7 @@ const updateSkillModule = async (req, res) => {
     const result = await SkillModule.findByIdAndUpdate(
       skillModuleId,
       { $set: skillModuleData },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     res.status(200).json({
@@ -270,7 +269,6 @@ const fetchSkillAssignmentByStudent = async (req, res) => {
       data: result,
       message: "Assigned Skills Fetched!",
     });
-
   } catch (error) {
     res.status(500).json(error);
   }
@@ -283,7 +281,7 @@ const updateSkillAssignment = async (req, res) => {
     const result = await SkillAssignment.findByIdAndUpdate(
       skillAssignmentId,
       { $set: skillAssignmentData },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     res.status(200).json({
@@ -314,18 +312,185 @@ let deleteSkillAssignment = async (req, res) => {
 
 // Skill Submission Controllers
 
+// const createSkillSubmission = async (req, res) => {
+//    let reqData = req.body;
+//   try {
+//     let result = await SkillSubmission.create(reqData);
+//     res.status(200).json({
+//       data: result,
+//       message: "Skill Submitted!",
+//     });
+//   } catch (error) {
+//     res.status(500).json(error);
+//   }
+// }
+
+// const createSkillSubmission = async (req, res) => {
+//   try {
+//     const { assignment, student, questionId, answer } = req.body;
+
+//     let submission = await SkillSubmission.findOne({
+//       assignment,
+//       student,
+//     });
+
+//     if (!submission) {
+//       submission = await SkillSubmission.create({
+//         assignment,
+//         student,
+//         responses: [{ questionId, answer }],
+//       });
+//     } else {
+//       const existingResponse = submission.responses.find(
+//         (res) => res.questionId.toString() === questionId
+//       );
+
+//       if (existingResponse) {
+//         existingResponse.answer = answer;
+//       } else {
+//         submission.responses.push({ questionId, answer });
+//       }
+
+//       await submission.save();
+//     }
+
+//     res.status(200).json({
+//       data: submission,
+//       message: "Answer upserted successfully!",
+//     });
+//   } catch (error) {
+//     res.status(500).json(error);
+//   }
+// };
+
+// const createSkillSubmission = async (req, res) => {
+//   try {
+//     const { assignment, student, questionId, answer } = req.body;
+
+//     //  Step 1: update existing answer
+//     let result = await SkillSubmission.findOneAndUpdate(
+//       {
+//         assignment,
+//         student,
+//         "responses.questionId": questionId,
+//       },
+//       {
+//         $set: {
+//           "responses.$.answer": answer,
+//         },
+//       },
+//       {
+//         new: true,
+//       },
+//     );
+
+//     //  Step 2: if not found, insert new response
+//     if (!result) {
+//       result = await SkillSubmission.findOneAndUpdate(
+//         {
+//           assignment,
+//           student,
+//         },
+//         {
+//           $setOnInsert: {
+//             assignment,
+//             student,
+//           },
+//           $push: {
+//             responses: { questionId, answer },
+//           },
+//         },
+//         {
+//           new: true,
+//           upsert: true,
+//         },
+//       );
+//     }
+
+//     res.status(200).json({
+//       data: result,
+//       message: "Answer saved successfully!",
+//     });
+//   } catch (error) {
+//     res.status(500).json({
+//       message: "Something went wrong",
+//       error,
+//     });
+//   }
+// };
+
 const createSkillSubmission = async (req, res) => {
-   let reqData = req.body;
   try {
-    let result = await SkillSubmission.create(reqData);
+    const { assignment, student, questionId, answer } = req.body;
+
+    let submission = await SkillSubmission.findOne({ assignment, student });
+
+    if (!submission) {
+      // create new
+      submission = await SkillSubmission.create({
+        assignment,
+        student,
+        responses: [
+          {
+            questionId,
+            answer,
+            isResponse: true, // set true
+          },
+        ],
+      });
+    } else {
+      const existingResponse = submission.responses.find(
+        (r) => r.questionId.toString() === questionId,
+      );
+
+      if (existingResponse) {
+        existingResponse.answer = answer;
+        existingResponse.isResponse = true; //  update
+      } else {
+        submission.responses.push({
+          questionId,
+          answer,
+          isResponse: true, //  set
+        });
+      }
+
+      //  get actual total questions
+      const assignmentData =
+        await SkillAssignment.findById(assignment).populate("skillModule");
+
+      const totalQuestions = assignmentData.skillModule.assessments.length;
+
+      //  count answered
+      const answeredQuestions = submission.responses.filter(
+        (r) => r.isResponse,
+      ).length;
+
+      //  final submit condition
+      if (answeredQuestions === totalQuestions) {
+        submission.isSubmitted = true;
+
+        //  set only once
+        if (!submission.submittedAt) {
+          submission.submittedAt = new Date();
+        }
+      } else {
+        submission.isSubmitted = false;
+      }
+
+      await submission.save();
+    }
+
     res.status(200).json({
-      data: result,
-      message: "Skill Submitted!",
+      data: submission,
+      message: "Answer saved successfully!",
     });
   } catch (error) {
-    res.status(500).json(error);
+    res.status(500).json({
+      message: "Something went wrong",
+      error,
+    });
   }
-}
+};
 
 const fetchSkillSubmission = async (req, res) => {
   try {
@@ -339,6 +504,26 @@ const fetchSkillSubmission = async (req, res) => {
   }
 };
 
+const fetchSkillSubmissionByStudent = async (req, res) => {
+  const { studentId } = req.body;
+
+  try {
+    let result = await SkillSubmission.find({ student: studentId }).populate({
+      path: "assignment",
+      populate: {
+        path: "skillModule",
+      },
+    });
+
+    res.status(200).json({
+      data: result,
+      message: "Submission Details Fetched By Student!",
+    });
+  } catch (error) {
+    res.status(500).json(error.message);
+  }
+};
+
 const updateSkillSubmission = async (req, res) => {
   try {
     const { skillSubmissionId, ...skillSubmissionData } = req.body;
@@ -346,7 +531,7 @@ const updateSkillSubmission = async (req, res) => {
     const result = await SkillSubmission.findByIdAndUpdate(
       skillSubmissionId,
       { $set: skillSubmissionData },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     res.status(200).json({
@@ -397,6 +582,7 @@ export {
   deleteSkillAssignment,
   createSkillSubmission,
   fetchSkillSubmission,
+  fetchSkillSubmissionByStudent,
   updateSkillSubmission,
-  deleteSkillSubmission
+  deleteSkillSubmission,
 };

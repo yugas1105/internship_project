@@ -18,6 +18,7 @@ import {
   fetchSkillModule,
   fetchSkillModulesByFaculty,
   fetchSkillSubmission,
+  fetchSkillSubmissionByStudent,
   updateCertificate,
   updateCollege,
   updateSkillAssignment,
@@ -60,6 +61,7 @@ const skillsubmissionRouter = express.Router();
 
 skillsubmissionRouter.post("/createskillsubmission", createSkillSubmission);
 skillsubmissionRouter.get("/fetchskillsubmission", fetchSkillSubmission);
+skillsubmissionRouter.post("/fetchskillsubmissionbystudent", fetchSkillSubmissionByStudent);
 skillsubmissionRouter.delete("/deleteskillsubmission", deleteSkillSubmission);
 skillsubmissionRouter.put("/updateskillsubmission", updateSkillSubmission);
 

@@ -19,11 +19,14 @@ const SkillSubmissionSchema = new mongoose.Schema(
       {
         questionId: mongoose.Schema.Types.ObjectId,
         answer: mongoose.Schema.Types.Mixed, // text / file / link / code
-        marksObtained: Number,
-        feedback: String,
+        marksObtained: { type: Number, default: 0 },
+        feedback: { type: String, default: "" },
+        isResponse: { type: Boolean, default: false },
       },
     ],
 
+    isSubmitted: { type: Boolean, default: false },
+    
     attachments: [
       {
         fileName: String,
@@ -41,10 +44,10 @@ const SkillSubmissionSchema = new mongoose.Schema(
       default: false,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export const SkillSubmission = mongoose.model(
   "skillsubmission",
-  SkillSubmissionSchema
+  SkillSubmissionSchema,
 );

@@ -370,8 +370,13 @@ const RegisterIndustry = () => {
                   textTransform: "none",
                   px: 4,
                   borderRadius: 2,
-                  backgroundColor: "#111827",
-                  "&:hover": { backgroundColor: "#020617" },
+                  backgroundColor: "#70a8b1",
+                  transition: "0.3s",
+                  "&:hover": {
+                    transform: "translateY(-2px)",
+                    boxShadow: "0 10px 20px rgba(0,0,0,0.2)",
+                  },
+                  // "&:hover": { backgroundColor: "#020617" },
                   height: 35,
                   width: 180,
                 }}

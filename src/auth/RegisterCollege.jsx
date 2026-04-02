@@ -308,8 +308,13 @@ const RegisterCollege = () => {
                   textTransform: "none",
                   px: 4,
                   borderRadius: 2,
-                  backgroundColor: "#111827",
-                  "&:hover": { backgroundColor: "#020617" },
+                  backgroundColor: "#70a8b1",
+                  // "&:hover": { backgroundColor: "#020617" },
+                  transition: "0.3s",
+                  "&:hover": {
+                    transform: "translateY(-2px)",
+                    boxShadow: "0 10px 20px rgba(0,0,0,0.2)",
+                  },
                   height: "35px",
                   width: "180px",
                 }}
