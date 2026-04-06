@@ -107,11 +107,21 @@ const MainLayout = () => {
             open={avatarMenuOpen}
             onClose={() => setAnchorEl(null)}
           >
-            <MenuItem onClick={() => navigate("profile")}>
+            <MenuItem
+              onClick={() => {
+                navigate("profile");
+                setAnchorEl(null);
+              }}
+            >
               <PersonIcon fontSize="small" sx={{ mr: 1 }} />
               Profile
             </MenuItem>
-            <MenuItem onClick={() => navigate("/setting")}>
+            <MenuItem
+              onClick={() => {
+                navigate("/setting");
+                setAnchorEl(null);
+              }}
+            >
               <SettingsIcon fontSize="small" sx={{ mr: 1 }} />
               Settings
             </MenuItem>
@@ -119,6 +129,7 @@ const MainLayout = () => {
               onClick={() => {
                 dispatch(logoutUser());
                 navigate("/");
+                setAnchorEl(null);
               }}
             >
               <LogoutIcon fontSize="small" sx={{ mr: 1 }} />

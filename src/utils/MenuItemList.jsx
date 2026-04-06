@@ -105,9 +105,11 @@ export const industryMenuItems = [
     text: "My Postings",
     //   icon: <AccountBalanceWalletIcon />,
     children: [
-      { text: "Active Postings", path: "/industry/mypostings/activepostings" },
-      { text: "Drafts", path: "/industry/mypostings/drafts" },
-      { text: "Closed Postings", path: "/industry/mypostings/closedpostings" },
+      {text: "Manage Postings", path:"/industry/mypostings/managepostings"},
+      {text: "Add Postings", path:"/industry/mypostings/addpostings"}
+      // { text: "Active Postings", path: "/industry/mypostings/activepostings" },
+      // { text: "Drafts", path: "/industry/mypostings/drafts" },
+      // { text: "Closed Postings", path: "/industry/mypostings/closedpostings" },
     ],
   },
   {
