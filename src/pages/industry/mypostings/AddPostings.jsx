@@ -4,10 +4,15 @@ import { useMutation } from "@tanstack/react-query";
 import { createInternshipPostings } from "../../../apiCalls/InternshipApi";
 import { useSelector } from "react-redux";
 import { useAlert } from "../../../components/CustomAlert";
+import { useQueryClient } from "@tanstack/react-query";
 
 const AddPostings = () => {
-  const { userData } = useSelector((state) => state.user);
+  const userData = useSelector((state) => state.user?.userData);
   const { showAlert } = useAlert();
+  const queryClient = useQueryClient();
+  // Use the actual Industry document ID here.
+  // If profileKey contains the Industry document, use profileKey._id.
+  const companyId = userData?.profileKey?._id || userData?._id;
 
   const [formData, setFormData] = useState({
     title: "",
@@ -25,50 +30,86 @@ const AddPostings = () => {
 
   const { mutate, isPending } = useMutation({
     mutationFn: createInternshipPostings,
-    onSuccess: () => showAlert("Internship Posted", "success"),
-    onError: () => showAlert("Something is missing", "error"),
+    onSuccess: (response) => {
+      showAlert(response?.message || "Internship Posted Successfully", "success");
+
+      queryClient.invalidateQueries({
+        queryKey: ["internship-postings"],
+      });
+      
+      setFormData({
+        title: "",
+        description: "",
+        location: "",
+        remote: false,
+        slots: 1,
+        durationWeeks: "",
+        startDate: "",
+        endDate: "",
+        stipend: "",
+        applicationDeadline: "",
+        status: "draft",
+      });
+    },
+    onError: (error) => {
+      console.error("Posting Error:", error?.response?.data || error);
+
+      showAlert(
+        error?.response?.data?.message || "Something went wrong",
+        "error",
+      );
+    },
   });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData({
-      ...formData,
+
+    setFormData((prev) => ({
+      ...prev,
       [name]: name === "remote" ? value === "true" : value,
-    });
+    }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    if (!companyId) {
+      showAlert("Company ID not found", "error");
+      return;
+    }
+
     const payload = {
-      ...formData,
+      companyId,
 
-      //  REQUIRED
-      company: userData?._id, // replace with real id
+      title: formData.title,
+      description: formData.description,
+      location: formData.remote ? "Remote" : formData.location,
+      remote: formData.remote,
 
-      //  Fix stipend structure
-      stipend: {
-        amount: Number(formData.stipend),
-        currency: "INR",
-      },
-
-      //  Convert numbers
       slots: Number(formData.slots),
       durationWeeks: Number(formData.durationWeeks),
 
-      //  Convert dates
       startDate: formData.startDate,
       endDate: formData.endDate,
+
+      stipend: {
+        amount: Number(formData.stipend || 0),
+        currency: "INR",
+      },
+
       applicationDeadline: formData.applicationDeadline,
 
-      //  Optional defaults
       workflow: {
         requireFacultyApproval: false,
         interviewRequired: true,
       },
 
+      status: formData.status,
       tags: [],
+      additionalDocsRequired: [],
     };
+
+    console.log("Internship Posting Payload:", payload);
 
     mutate(payload);
   };
@@ -79,23 +120,25 @@ const AddPostings = () => {
         Add Internship Posting
       </Typography>
 
-      <Box onSubmit={handleSubmit} component={"form"}>
-        {/* Title */}
+      <Box onSubmit={handleSubmit} component="form">
         <TextField
           fullWidth
           label="Title"
           name="title"
+          value={formData.title}
           sx={{ mb: 2 }}
           onChange={handleChange}
+          required
         />
 
-        {/* Location + Mode */}
         <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
           <TextField
             fullWidth
             label="Location"
             name="location"
+            value={formData.location}
             onChange={handleChange}
+            disabled={formData.remote}
           />
 
           <TextField
@@ -103,6 +146,7 @@ const AddPostings = () => {
             fullWidth
             label="Mode"
             name="remote"
+            value={String(formData.remote)}
             onChange={handleChange}
           >
             <MenuItem value="false">On-site</MenuItem>
@@ -110,24 +154,25 @@ const AddPostings = () => {
           </TextField>
         </Box>
 
-        {/* Description */}
         <TextField
           fullWidth
           label="Description"
           name="description"
+          value={formData.description}
           multiline
           rows={3}
           sx={{ mb: 2 }}
           onChange={handleChange}
+          required
         />
 
-        {/* Slots + Duration + Stipend */}
         <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
           <TextField
             fullWidth
             label="Slots"
             name="slots"
             type="number"
+            value={formData.slots}
             onChange={handleChange}
           />
 
@@ -136,6 +181,7 @@ const AddPostings = () => {
             label="Duration (Weeks)"
             name="durationWeeks"
             type="number"
+            value={formData.durationWeeks}
             onChange={handleChange}
           />
 
@@ -144,17 +190,18 @@ const AddPostings = () => {
             label="Stipend"
             name="stipend"
             type="number"
+            value={formData.stipend}
             onChange={handleChange}
           />
         </Box>
 
-        {/* Dates */}
         <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
           <TextField
             fullWidth
             label="Start Date"
             name="startDate"
             type="date"
+            value={formData.startDate}
             InputLabelProps={{ shrink: true }}
             onChange={handleChange}
           />
@@ -164,6 +211,7 @@ const AddPostings = () => {
             label="End Date"
             name="endDate"
             type="date"
+            value={formData.endDate}
             InputLabelProps={{ shrink: true }}
             onChange={handleChange}
           />
@@ -173,12 +221,12 @@ const AddPostings = () => {
             label="Deadline"
             name="applicationDeadline"
             type="date"
+            value={formData.applicationDeadline}
             InputLabelProps={{ shrink: true }}
             onChange={handleChange}
           />
         </Box>
 
-        {/* Submit */}
         <Box textAlign="center">
           <Button variant="contained" type="submit" disabled={isPending}>
             {isPending ? "Submitting..." : "Submit"}

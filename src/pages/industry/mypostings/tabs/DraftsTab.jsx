@@ -1,9 +1,6 @@
-import React from 'react'
+import React from "react";
+import PostingList from "./PostingList";
 
-const DraftsTab = () => {
-  return (
-    <div>Tab</div>
-  )
+export default function DraftsTab({ postings = [] }) {
+  return <PostingList postings={postings} status="Draft" />;
 }
-
-export default DraftsTab

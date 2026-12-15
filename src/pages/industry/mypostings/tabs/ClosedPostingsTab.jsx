@@ -1,9 +1,6 @@
-import React from 'react'
+import React from "react";
+import PostingList from "./PostingList";
 
-const ClosedPostingsTab = () => {
-  return (
-    <div>ClosedPostings</div>
-  )
+export default function ClosedPostingsTab({ postings = [] }) {
+  return <PostingList postings={postings} status="Closed" />;
 }
-
-export default ClosedPostingsTab

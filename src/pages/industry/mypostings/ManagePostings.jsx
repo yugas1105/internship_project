@@ -1,70 +1,103 @@
 import * as React from "react";
-import PropTypes from "prop-types";
+import { useSelector } from "react-redux";
+import { useQuery } from "@tanstack/react-query";
+
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
 import Box from "@mui/material/Box";
-import ActivePostingsTab from "./tabs/ActivePostingsTab.jsx"
-import ClosedPostingsTab from "./tabs/ClosedPostingsTab.jsx"
-import DraftsTab from "./tabs/DraftsTab.jsx"
+import CircularProgress from "@mui/material/CircularProgress";
+import Typography from "@mui/material/Typography";
 
-function CustomTabPanel(props) {
-  const { children, value, index, ...other } = props;
+import ActivePostingsTab from "./tabs/ActivePostingsTab";
+import DraftsTab from "./tabs/DraftsTab";
+import ClosedPostingsTab from "./tabs/ClosedPostingsTab";
 
-  return (
-    <div
-      role="tabpanel"
-      hidden={value !== index}
-      id={`simple-tabpanel-${index}`}
-      aria-labelledby={`simple-tab-${index}`}
-      {...other}
-    >
-      {value === index && <Box sx={{ p: 3 }}>{children}</Box>}
-    </div>
-  );
-}
-
-CustomTabPanel.propTypes = {
-  children: PropTypes.node,
-  index: PropTypes.number.isRequired,
-  value: PropTypes.number.isRequired,
-};
-
-function a11yProps(index) {
-  return {
-    id: `simple-tab-${index}`,
-    "aria-controls": `simple-tabpanel-${index}`,
-  };
-}
+import {
+  fetchInternshipPostingsByCompanyId,
+} from "../../../apiCalls/InternshipApi";
 
 export default function BasicTabs() {
   const [value, setValue] = React.useState(0);
 
-  const handleChange = (event, newValue) => {
-    setValue(newValue);
-  };
+  const userData = useSelector((state) => state.user?.userData);
+
+  // This must be the Industry document ID.
+  const companyId = userData?.profileKey?._id;
+
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["internship-postings", companyId],
+    queryFn: () => fetchInternshipPostingsByCompanyId(companyId),
+    enabled: Boolean(companyId),
+    refetchOnMount: "always",
+  });
+
+  const postings = data?.data || [];
+
+  const activePostings = postings.filter(
+    (posting) => posting.status === "published"
+  );
+
+  const draftPostings = postings.filter(
+    (posting) => posting.status === "draft"
+  );
+
+  const closedPostings = postings.filter(
+    (posting) => posting.status === "closed"
+  );
+
+  if (!companyId) {
+    return (
+      <Typography color="error">
+        Industry company ID not found in Redux.
+      </Typography>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Typography color="error">
+        {error?.message || "Unable to fetch internship postings"}
+      </Typography>
+    );
+  }
 
   return (
     <Box sx={{ width: "100%" }}>
       <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
         <Tabs
           value={value}
-          onChange={handleChange}
-          aria-label="basic tabs example"
+          onChange={(event, newValue) => setValue(newValue)}
         >
-          <Tab label="Active Postings" {...a11yProps(0)} />
-          <Tab label="Draft" {...a11yProps(1)} />
-          <Tab label="Closed Postings" {...a11yProps(2)} />
+          <Tab label={`Active Postings (${activePostings.length})`} />
+          <Tab label={`Drafts (${draftPostings.length})`} />
+          <Tab label={`Closed Postings (${closedPostings.length})`} />
         </Tabs>
       </Box>
-      <CustomTabPanel value={value} index={0}>
-        <ActivePostingsTab />
-      </CustomTabPanel>
-      <CustomTabPanel value={value} index={1}>
-        <DraftsTab />
-      </CustomTabPanel>
-      <CustomTabPanel value={value} index={2}>
-        <ClosedPostingsTab />
-      </CustomTabPanel>
+
+      <Box sx={{ display: value === 0 ? "block" : "none", p: 2 }}>
+        <ActivePostingsTab postings={activePostings} />
+      </Box>
+
+      <Box sx={{ display: value === 1 ? "block" : "none", p: 2 }}>
+        <DraftsTab postings={draftPostings} />
+      </Box>
+
+      <Box sx={{ display: value === 2 ? "block" : "none", p: 2 }}>
+        <ClosedPostingsTab postings={closedPostings} />
+      </Box>
     </Box>
   );
 }
