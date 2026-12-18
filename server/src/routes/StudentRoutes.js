@@ -1,20 +1,29 @@
 import express from "express";
+// Student routes
 import {
-  createApplication,
-  createLogbookEntry,
   createStudentWithCollege,
-  deleteApplication,
-  deleteLogbookEntry,
-  deleteStudent,
-  fetchApplication,
-  fetchLogbookEntry,
   fetchStudent,
   fetchStudentsForFaculty,
-  updateApplication,
-  updateLogbookEntry,
   updateStudent,
+  deleteStudent,
   uploadStudentDocumentsController,
 } from "../controllers/StudentController.js";
+
+// Application routes
+import {
+  createApplication,
+  fetchApplication,
+  updateApplication,
+  deleteApplication,
+} from "../controllers/ApplicationController.js";
+
+// Logbook routes
+import {
+  createLogbookEntry,
+  fetchLogbookEntry,
+  updateLogbookEntry,
+  deleteLogbookEntry,
+} from "../controllers/LogbookEntryController.js";
 import { uploadStudentDocs } from "../middleware/StudentUpload.js";
 
 const studentRouter = express.Router();
@@ -27,7 +36,7 @@ studentRouter.delete("/deletestudent", deleteStudent);
 studentRouter.put(
   "/uploadstudentdocuments",
   uploadStudentDocs.array("documents", 8),
-  uploadStudentDocumentsController
+  uploadStudentDocumentsController,
 );
 
 const applicationRouter = express.Router();

@@ -1,31 +1,15 @@
 import express from "express";
 import {
-  createCertificate,
   createCollege,
-  createSkillAssignment,
-  createSkillModule,
-  createSkillSubmission,
-  deleteCertificate,
-  deleteCollege,
-  deleteSkillAssignment,
-  deleteSkillModule,
-  deleteSkillSubmission,
-  fetchCertificate,
   fetchCollege,
   fetchProfileById,
-  fetchSkillAssignment,
-  fetchSkillAssignmentByStudent,
-  fetchSkillModule,
-  fetchSkillModulesByFaculty,
-  fetchSkillSubmission,
-  fetchSkillSubmissionByStudent,
-  updateCertificate,
   updateCollege,
-  updateSkillAssignment,
-  updateSkillModule,
-  updateSkillSubmission,
+  deleteCollege,
 } from "../controllers/CollegeController.js";
-
+import { createCertificate, deleteCertificate, fetchCertificate, updateCertificate } from "../controllers/CertificateController.js";
+import { createSkillModule, deleteSkillModule, fetchSkillModule, fetchSkillModulesByFaculty, updateSkillModule } from "../controllers/SkillModuleController.js";
+import { createSkillAssignment, deleteSkillAssignment, fetchSkillAssignment, fetchSkillAssignmentByStudent, updateSkillAssignment } from "../controllers/SkillAssignmentController.js";
+import { createSkillSubmission, deleteSkillSubmission, fetchSkillSubmission, fetchSkillSubmissionByStudent, updateSkillSubmission } from "../controllers/SkillSubmissionController.js";
 const collegeRouter = express.Router();
 
 collegeRouter.post("/createcollege", createCollege);

@@ -1,194 +1,92 @@
-import { MOUs } from "../models/MousSchema.js";
 
-const createMou = async (req, res) => {
-  let reqdata = req.body;
-  try {
-    let result = await MOUs.create(reqdata);
-    res.status(200).json({
-      data: result,
-      message: "MOUs Created Successfully",
-    });
-  } catch (error) {
-    res.status(500).json(error);
-  }
+import {
+  createMou as createMouService,
+  fetchMou as fetchMouService,
+  deleteMou as deleteMouService,
+  updateMou as updateMouService,
+  updateMouStatus as updateMouStatusService,
+  fetchMOUsByCompany as fetchMOUsByCompanyService,
+  uploadMouDocs as uploadMouDocsService,
+  fetchMouByCollege as fetchMouByCollegeService
+} from "../services/MouService.js";
+
+// CREATE
+export const createMou = async (req, res) => {
+  const result = await createMouService(req.body);
+
+  return res.status(201).json({
+    data: result,
+    message: "MOUs Created Successfully"
+  });
 };
 
-const fetchMou = async (req, res) => {
-  try {
-    let result = await MOUs.find()
-      .populate(
-        "collegeId",
-        "name contactEmail contactPhone code address district state"
-      )
-      .populate("companyId", "name contactEmail website")
-      .populate("uploadedBy", "name email")
-      .sort({ createdAt: -1 });
-    res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json(error);
-  }
+// FETCH ALL
+export const fetchMou = async (req, res) => {
+  const result = await fetchMouService();
+
+  return res.status(200).json(result);
 };
 
-const updateMou = async (req, res) => {
-  try {
-    const { mousId, ...mousData } = req.body;
+// UPDATE
+export const updateMou = async (req, res) => {
+  const { mousId, ...mousData } = req.body;
 
-    const result = await MOUs.findByIdAndUpdate(
-      mousId,
-      { $set: mousData },
-      { new: true, runValidators: true }
-    );
+  const result = await updateMouService(mousId, mousData);
 
-    res.status(200).json({
-      data: result,
-      message: "Mous updated successfully",
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: "Error Updating Mous",
-      error: error.message,
-    });
-  }
+  return res.status(200).json({
+    data: result,
+    message: "Mous updated successfully"
+  });
 };
 
-let deleteMou = async (req, res) => {
-  try {
-    let { mousId } = req.body;
-    let result = await MOUs.findByIdAndDelete({
-      _id: mousId,
-    });
-    res.status(200).json({
-      message: "MOUs Deleted",
-    });
-  } catch (error) {
-    res.status(500).json(error);
-  }
+// DELETE
+export const deleteMou = async (req, res) => {
+  const result = await deleteMouService(req.body.mousId);
+
+  return res.status(200).json({
+    data: result,
+    message: "MOUs Deleted"
+  });
 };
 
-let fetchMOUsByCompany = async (req, res) => {
-  let { companyId } = req.body;
-  try {
-    if (!companyId) {
-      return res.status(400).json({ message: "companyId is required" });
-    }
+// FETCH BY COMPANY
+export const fetchMOUsByCompany = async (req, res) => {
+  const result = await fetchMOUsByCompanyService(req.body.companyId);
 
-    const result = await MOUs.find({ companyId })
-      .populate(
-        "collegeId",
-        "name contactEmail contactPhone address district state"
-      )
-      .populate("companyId", "name contactEmail website address tags" )
-      .populate("uploadedBy", "name email")
-      .sort({ approachDate: -1 });
-
-    res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json(error.message);
-  }
+  return res.status(200).json(result);
 };
 
+// FETCH BY COLLEGE
+export const fetchMouByCollege = async (req, res) => {
+  const result = await fetchMouByCollegeService(req.body.collegeId);
 
-// fetch MOUs by college
-const fetchMouByCollege = async (req, res) => {
-  try {
-    const { collegeId } = req.body;
-
-    if (!collegeId) {
-      return res.status(400).json({ message: "collegeId is required" });
-    }
-
-    const mous = await MOUs.find({ collegeId })
-      .populate("companyId")
-      .populate(
-        "collegeId",
-        "name contactEmail contactPhone address district state"
-      )
-      .sort({ approachDate: -1 });
-
-    res.status(200).json(mous);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  return res.status(200).json(result);
 };
 
-const updateMouStatus = async (req, res) => {
-  try {
-    const { mouId, status } = req.body;
+// UPDATE STATUS
+export const updateMouStatus = async (req, res) => {
+  const { mouId, status } = req.body;
 
-    if (!mouId || !status) {
-      return res.status(400).json({
-        message: "mouId and status are required",
-      });
-    }
+  const result = await updateMouStatusService(mouId, status);
 
-    const updateData = { status };
-
-    if (status === "Accepted") {
-      updateData.signedAt = new Date();
-    }
-
-    const result = await MOUs.findByIdAndUpdate(mouId, updateData, {
-      new: true,
-    })
-      .populate("collegeId")
-      .populate("companyId")
-      .populate("uploadedBy", "name email");
-
-    res.status(200).json({
-      message: "MoU status updated successfully",
-      data: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: "Failed to update MoU status",
-      error: error.message,
-    });
-  }
+  return res.status(200).json({
+    message: "MoU status updated successfully",
+    data: result
+  });
 };
 
-const uploadMouDocs = async (req, res) => {
-  try {
-    const { mouId } = req.body;
+// UPLOAD DOCUMENTS
+export const uploadMouDocs = async (req, res) => {
+  const { mouId, docNames } = req.body;
 
-    // ALWAYS treat docNames as array
-    const docNames = Array.isArray(req.body.docNames)
-      ? req.body.docNames
-      : [req.body.docNames];
+  const result = await uploadMouDocsService(
+    mouId,
+    req.files,
+    docNames
+  );
 
-    if (!mouId || !req.files?.length) {
-      return res.status(400).json({ message: "Invalid data" });
-    }
-
-    const docs = req.files.map((file, index) => ({
-      uploadedDocs: file.filename,
-      docName: docNames[index], //  ONLY input value
-      docURL: `/Uploadimages/MOUs/${file.filename}`,
-    }));
-
-    const result = await MOUs.findByIdAndUpdate(
-      mouId,
-      { $push: { mouDocs: { $each: docs } } },
-      { new: true }
-    );
-
-    res.status(200).json({
-      message: "Documents uploaded successfully",
-      data: result,
-    });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-
-
-export {
-  createMou,
-  fetchMou,
-  deleteMou,
-  updateMou,
-  updateMouStatus,
-  fetchMOUsByCompany,
-  uploadMouDocs,
-  fetchMouByCollege,
+  return res.status(200).json({
+    message: "Documents uploaded successfully",
+    data: result
+  });
 };

@@ -1,61 +1,53 @@
-import { Notification } from "../models/NotificationSchema.js";
 
-const createNotification = async (req, res) => {
-  let reqdata = req.body;
-  try {
-    let result = await Notification.create(reqdata);
-    res.status(200).json({
-      data: result,
-      message: "Notification Added Successfully",
-    });
-  } catch (error) {
-    res.status(500).json(error);
-  }
+import {
+  createNotification as createNotificationService,
+  fetchNotification as fetchNotificationService,
+  updateNotification as updateNotificationService,
+  deleteNotification as deleteNotificationService
+} from "../services/NotificationService.js";
+
+// CREATE
+export const createNotification = async (req, res) => {
+  const result = await createNotificationService(req.body);
+
+  return res.status(201).json({
+    data: result,
+    message: "Notification Added Successfully"
+  });
 };
 
-const fetchNotification = async (req, res) => {
-  try {
-    let result = await Notification.find();
-    res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json(error);
-  }
+// FETCH
+export const fetchNotification = async (req, res) => {
+  const result = await fetchNotificationService(req.body.userId);
+
+  return res.status(200).json(result);
 };
 
-const updateNotification = async (req, res) => {
-  try {
-    const { notificationId, ...notificationData } = req.body;
+// UPDATE
+export const updateNotification = async (req, res) => {
+  const { notificationId, ...notificationData } = req.body;
 
-    const result = await Notification.findByIdAndUpdate(
-      notificationId,
-      { $set: notificationData },
-      { new: true, runValidators: true }
-    );
+  const result = await updateNotificationService(
+    notificationId,
+    notificationData,
+    req.body.userId
+  );
 
-    res.status(200).json({
-      data: result,
-      message: "Notification updated successfully",
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: "Error Updating Notification",
-      error: error.message,
-    });
-  }
+  return res.status(200).json({
+    data: result,
+    message: "Notification updated successfully"
+  });
 };
 
-let deleteNotification = async (req, res) => {
-  try {
-    let { notificationId } = req.body;
-    let result = await Notification.findByIdAndDelete({
-      _id: notificationId,
-    });
-    res.status(200).json({
-      message: "Notifications Deleted",
-    });
-  } catch (error) {
-    res.status(500).json(error);
-  }
-};
+// DELETE
+export const deleteNotification = async (req, res) => {
+  const result = await deleteNotificationService(
+    req.body.notificationId,
+    req.body.userId
+  );
 
-export {createNotification, fetchNotification, updateNotification,deleteNotification}
+  return res.status(200).json({
+    data: result,
+    message: "Notification Deleted"
+  });
+};

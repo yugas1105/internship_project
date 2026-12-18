@@ -1,329 +1,171 @@
-import mongoose from "mongoose";
-import { Industry } from "../models/IndustrySchema.js";
-import { InternshipPosting } from "../models/InternshipPostingSchema.js";
-import { Internship } from "../models/InternshipSchema.js";
 
-//InternshipPosting Controller
-// const createInternshipPosting = async (req, res) => {
-//   let reqdata = req.body;
-//   try {
-//     let result = await InternshipPosting.create(reqdata);
-//     res.status(200).json({
-//       data: result,
-//       message: "Internship Posts Added Successfully",
-//     });
-//   } catch (error) {
-//     res.status(500).json(error);
-//   }
-// };
+import * as internshipService from "../services/InternshipService.js";
+import { sendResponse } from "../utils/response.js";
 
-const createInternshipPosting = async (req, res) => {
-  try {
-    const {
-      companyId,
-      title,
-      description,
-      collegeFacing,
-      location,
-      remote,
-      slots,
-      durationWeeks,
-      startDate,
-      endDate,
-      creditPoints,
-      stipend,
-      applicationDeadline,
-      additionalDocsRequired,
-      workflow,
-      status,
-      tags,
-    } = req.body;
+// CREATE INTERNSHIP POSTING
+export const createInternshipPosting = async (req, res) => {
+  const result = await internshipService.createInternshipPosting(req.body);
 
-    // Validate companyId
-    if (!companyId || !mongoose.Types.ObjectId.isValid(companyId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Valid companyId is required",
-      });
-    }
-
-    // Check whether Industry exists
-    const companyExists = await Industry.findById(companyId);
-
-    if (!companyExists) {
-      return res.status(404).json({
-        success: false,
-        message: "Company not found",
-      });
-    }
-
-    // Create posting
-    const result = await InternshipPosting.create({
-      company: companyId,
-      title,
-      description,
-      collegeFacing: collegeFacing || undefined,
-      location,
-      remote,
-      slots,
-      durationWeeks,
-      startDate,
-      endDate,
-      creditPoints,
-      stipend,
-      applicationDeadline,
-      additionalDocsRequired,
-      workflow,
-      status: status || "draft",
-      tags,
-    });
-
-    return res.status(201).json({
-      success: true,
-      message: "Internship posting created successfully",
-      data: result,
-    });
-  } catch (error) {
-    console.error("Create Internship Posting Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
+  return sendResponse(
+    res,
+    201,
+    "Internship posting created successfully",
+    result
+  );
 };
 
-const fetchInternshipPosting = async (req, res) => {
-  try {
-    let result = await InternshipPosting.find();
-    res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json(error);
-  }
+
+// FETCH ALL POSTINGS
+export const fetchInternshipPosting = async (req, res) => {
+  const result = await internshipService.fetchInternshipPosting(req.query);
+
+  return sendResponse(
+    res,
+    200,
+    "Internship postings fetched successfully",
+    result
+  );
 };
 
-const fetchInternshipPostingByCompanyId = async (req, res) => {
-  try {
-    const { companyId } = req.body;
 
-    if (!companyId) {
-      return res.status(400).json({
-        success: false,
-        message: "Company ID is required",
-      });
-    }
+// FETCH POSTINGS BY COMPANY
+export const fetchInternshipPostingByCompanyId = async (req, res) => {
+  const { companyId } = req.body;
 
-    const postings = await InternshipPosting.find({
-      company: companyId,
-    })
-      .populate("company", "name")
-      .populate("collegeFacing", "name code")
-      .sort({ createdAt: -1 });
+  const result =
+    await internshipService.fetchInternshipPostingByCompanyId(companyId);
 
-    return res.status(200).json({
-      success: true,
-      data: postings,
-    });
-  } catch (error) {
-    console.error("Fetch postings error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
+  return sendResponse(
+    res,
+    200,
+    "Company internship postings fetched successfully",
+    result
+  );
 };
 
-const updateInternshipPosting = async (req, res) => {
-  try {
-    const { internshipPostingId, ...updateData } = req.body;
 
-    const result = await InternshipPosting.findByIdAndUpdate(
-      internshipPostingId,
-      { $set: updateData },
-      { new: true, runValidators: true },
-    );
+// UPDATE POSTING
+export const updateInternshipPosting = async (req, res) => {
+  const { internshipPostingId, ...updateData } = req.body;
 
-    if (!result) {
-      return res.status(404).json({ message: "User not found" });
-    }
+  const result = await internshipService.updateInternshipPosting(
+    internshipPostingId,
+    updateData
+  );
 
-    res.status(200).json({
-      data: result,
-      message: "Internship Posting updated successfully",
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: "Error updating user",
-      error: error.message,
-    });
-  }
+  return sendResponse(
+    res,
+    200,
+    "Internship posting updated successfully",
+    result
+  );
 };
 
-const updateInternshipPostingStatus = async (req, res) => {
-  try {
-    const { internshipPostingId, status } = req.body;
 
-    // Validate required fields
-    if (!internshipPostingId || !status) {
-      return res.status(400).json({
-        success: false,
-        message: "Internship Posting ID and status are required",
-      });
-    }
+// UPDATE POSTING STATUS
+export const updateInternshipPostingStatus = async (req, res) => {
+  const { internshipPostingId, status } = req.body;
 
-    // Validate status
-    const allowedStatus = ["draft", "published", "closed", "archived"];
+  const result = await internshipService.updateInternshipPostingStatus(
+    internshipPostingId,
+    status
+  );
 
-    if (!allowedStatus.includes(status)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid status",
-      });
-    }
-
-    // Update status
-    const result = await InternshipPosting.findByIdAndUpdate(
-      internshipPostingId,
-      { $set: { status } },
-      { new: true, runValidators: true },
-    );
-
-    if (!result) {
-      return res.status(404).json({
-        success: false,
-        message: "Internship posting not found",
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: `Internship posting ${status} successfully`,
-      data: result,
-    });
-  } catch (error) {
-    console.error("Update Posting Status Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
+  return sendResponse(
+    res,
+    200,
+    `Internship posting ${status} successfully`,
+    result
+  );
 };
 
-const deleteInternshipPosting = async (req, res) => {
-  try {
-    let { internshipPostingId } = req.body;
-    let result = await InternshipPosting.findByIdAndDelete({
-      _id: internshipPostingId,
-    });
-    res.status(200).json({
-      message: "Internship Posts Deleted",
-    });
-  } catch (error) {
-    res.status(500).json(error);
-  }
+
+// DELETE POSTING
+export const deleteInternshipPosting = async (req, res) => {
+  const { internshipPostingId } = req.body;
+
+  const result =
+    await internshipService.deleteInternshipPosting(internshipPostingId);
+
+  return sendResponse(
+    res,
+    200,
+    "Internship posting deleted successfully",
+    result
+  );
 };
 
-//Internship Controller
-const createInternship = async (req, res) => {
-  let reqdata = req.body;
-  try {
-    let result = await Internship.create(reqdata);
-    res.status(200).json({
-      data: result,
-      message: "Internship Added Successfully",
-    });
-  } catch (error) {
-    res.status(500).json(error);
-  }
+
+// CREATE INTERNSHIP
+export const createInternship = async (req, res) => {
+  const result = await internshipService.createInternship(req.body);
+
+  return sendResponse(
+    res,
+    201,
+    "Internship created successfully",
+    result
+  );
 };
 
-const fetchInternship = async (req, res) => {
-  try {
-    let result = await Internship.find();
-    res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json(error);
-  }
+
+// FETCH INTERNSHIPS
+export const fetchInternship = async (req, res) => {
+  const result = await internshipService.fetchInternship();
+
+  return sendResponse(
+    res,
+    200,
+    "Internships fetched successfully",
+    result
+  );
 };
 
-const updateInternship = async (req, res) => {
-  try {
-    const { internshipId, ...internshipData } = req.body;
 
-    const result = await Internship.findByIdAndUpdate(
-      internshipId,
-      { $set: internshipData },
-      { new: true, runValidators: true },
-    );
+// UPDATE INTERNSHIP
+export const updateInternship = async (req, res) => {
+  const { internshipId, ...updateData } = req.body;
 
-    res.status(200).json({
-      data: result,
-      message: "Internship updated successfully",
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: "Error Updating Internship",
-      error: error.message,
-    });
-  }
+  const result = await internshipService.updateInternship(
+    internshipId,
+    updateData
+  );
+
+  return sendResponse(
+    res,
+    200,
+    "Internship updated successfully",
+    result
+  );
 };
 
-let deleteInternship = async (req, res) => {
-  try {
-    let { internshipId } = req.body;
-    let result = await Internship.findByIdAndDelete({
-      _id: internshipId,
-    });
-    res.status(200).json({
-      message: "Internships Deleted",
-    });
-  } catch (error) {
-    res.status(500).json(error);
-  }
+
+// DELETE INTERNSHIP
+export const deleteInternship = async (req, res) => {
+  const { internshipId } = req.body;
+
+  const result = await internshipService.deleteInternship(internshipId);
+
+  return sendResponse(
+    res,
+    200,
+    "Internship deleted successfully",
+    result
+  );
 };
 
-const getMyInternshipPostings = async (req, res) => {
-  try {
-    const { companyId } = req.body;
 
-    if (!companyId) {
-      return res.status(400).json({
-        success: false,
-        message: "Company ID is required",
-      });
-    }
+// MY INTERNSHIP POSTINGS
+export const getMyInternshipPostings = async (req, res) => {
+  const companyId = req.user?.companyId || req.query.companyId;
 
-    const postings = await InternshipPosting.find({
-      company: companyId,
-    })
-      .populate("company", "name")
-      .populate("collegeFacing", "name code")
-      .sort({ createdAt: -1 });
+  const result =
+    await internshipService.fetchInternshipPostingByCompanyId(companyId);
 
-    return res.status(200).json({
-      success: true,
-      data: postings,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
-
-export {
-  createInternshipPosting,
-  fetchInternshipPosting,
-  deleteInternshipPosting,
-  updateInternshipPosting,
-  createInternship,
-  fetchInternship,
-  deleteInternship,
-  updateInternship,
-  updateInternshipPostingStatus,
-  fetchInternshipPostingByCompanyId,
-  getMyInternshipPostings,
+  return sendResponse(
+    res,
+    200,
+    "Your internship postings fetched successfully",
+    result
+  );
 };

@@ -1,5 +1,6 @@
 import express from "express";
-import { createAssessment, createIndustry, deleteAssessment, deleteIndustry, fetchAssessment, fetchIndustry, fetchProfileById, updateAssessment, updateIndustry } from "../controllers/IndustryController.js";
+import { createIndustry, deleteIndustry, fetchIndustry, fetchProfileById, updateIndustry } from "../controllers/IndustryController.js";
+import { createAssessment, deleteAssessment, fetchAssessment, updateAssessment } from "../controllers/AssessmentController.js";
 
 const industryRouter = express.Router();
 
