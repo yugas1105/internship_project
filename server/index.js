@@ -2,7 +2,7 @@ import express from "express";
 import bodyParser from "body-parser";
 import cors from "cors";
 
-import { connectToDatabase } from "./src/DB/DBConnections.js";
+import { connectToDatabase } from "./src/config/DBConnections.js";
 import {
   auditlogRouter,
   surveyRouter,
@@ -31,6 +31,7 @@ import {
 import { notificationRouter } from "./src/routes/NotificationRoutes.js";
 import path from "path";
 import { mousRouter } from "./src/routes/MousRoutes.js";
+import { errorHandler } from "./src/middleware/errorHandler.js";
 
 const serverApp = express();
 serverApp.use(cors());
@@ -55,6 +56,8 @@ serverApp.use("/api", surveyRouter);
 serverApp.use("/api", mousRouter);
 serverApp.use("/api", skillassignmentRouter);
 serverApp.use("/api", skillsubmissionRouter);
+
+serverApp.use(errorHandler);
 
 serverApp.use(
   "/Uploadimages",
