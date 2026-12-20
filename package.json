@@ -24,7 +24,7 @@
     "dayjs": "^1.11.19",
     "dotenv": "^18.0.10",
     "material-react-table": "^3.2.1",
-    "multer": "^2.0.2",
+    "multer": "^2.5.0",
     "path": "^0.12.7",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
