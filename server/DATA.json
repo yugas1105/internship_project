@@ -1,0 +1,125 @@
+{
+  
+    {"email": "swati@gmail.com",
+    "passwordHash": "swati",
+    "role": "student",
+    "name": "Swati Sonawne",
+    "phone": "1234567891",
+    "verified": true,
+    "meta": "User",
+    "softDeleted": false,
+    "twoFA": {
+      "enabled": false ,
+      "method": "sms"
+    }}
+,
+
+{
+    "name":"SSGB",
+    "code": 11402, 
+    "address": "Bhusawal",
+    "district": "Jalgaon",
+    "state": "Maharashtra",
+    "contactEmail": "ssgb@gmail.com",
+    "contactPhone": "8459822426",
+    "facultyContacts": "690b209b1121834fab73b6a6", // faculty / coordinators
+    "mouDocs": [
+      {
+        "fileId": "r6354",
+        "uploadedBy": "690b209b1121834fab73b6a6",
+        "date": "11-11-2005",
+      },
+    ],
+    "metadata":"college profile",
+  },
+
+ {
+  "name": "Infosys Limited",
+  "website": "https://www.infosys.com",
+  "contactPerson": "Priya Nair",
+  "contactEmail": "priya.nair@infosys.com",
+  "contactPhone": "08028520261",
+  "address": "Electronic City, Hosur Road, Bengaluru, Karnataka, 560100",
+  "verified": true,
+  "verificationDocs": [
+    {
+      "fileId": "fileINF123",
+      "docType": "Company Incorporation Certificate",
+      "uploadedAt": "2020-05-10"
+    }
+  ],
+  "moUs": [
+    {
+      "college": "690c3c7f57891b97e8820c71",
+      "docId": "mouINF789",
+      "signedAt": "2023-07-20T00:00:00Z"
+    }
+  ],
+  "apiPublicKey": "pk_live_INFOSYS_abc987xyz",
+  "tags": ["IT services", "consulting", "AI", "cloud computing"],
+  "metadata": {
+    "headquarters": "Bengaluru, India",
+    "foundedYear": 1981,
+    "employees": 330000,
+    "globalPresence": ["India", "USA", "UK", "Germany", "Australia"],
+    "partnershipType": "Internship & Placement",
+    "industriesServed": ["Banking", "Healthcare", "Retail", "Manufacturing"]
+  }
+},
+{
+  "actor": "690b209b1121834fab73b6a6",
+  "actorRole": "Admin",
+  "action": "UPDATE_USER_PROFILE",
+  "resourceType": "User",
+  "resourceId": "672b3f87a9ccf0ab3c47e511",
+  "details": {
+    "oldData": {
+      "email": "olduser@example.com",
+      "phone": "9876543210"
+    },
+    "newData": {
+      "email": "newuser@example.com",
+      "phone": "9123456789"
+    },
+    "updatedFields": ["email", "phone"]
+  },
+  "ip": "192.168.1.10",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+  "createdAt": "2025-11-08T15:45:00.000Z"
+},
+{
+  "title": "Full Stack Web Development Internship",
+  "description": "Join our software team to build modern web applications using MERN stack. You’ll work on live projects, learn API integration, and contribute to product features.",
+  "company": "672b2f4fd65c5d9a6b58a211",
+  "collegeFacing": "672b3f87a9ccf0ab3c47e511",
+  "location": "Pune, Maharashtra",
+  "remote": false,
+  "skillsRequired": ["JavaScript", "React", "Node.js", "MongoDB", "REST APIs"],
+  "slots": 5,
+  "durationWeeks": 12,
+  "startDate": "2025-12-15T00:00:00.000Z",
+  "endDate": "2026-03-15T00:00:00.000Z",
+  "creditPoints": 4,
+  "stipend": {
+    "amount": 8000,
+    "currency": "INR"
+  },
+  "applicationDeadline": "2025-12-05T00:00:00.000Z",
+  "applicationMode": "portal",
+  "additionalDocsRequired": ["Resume", "College ID", "Portfolio"],
+  "workflow": {
+    "requireFacultyApproval": true,
+    "interviewRequired": true
+  },
+  "status": "published",
+  "tags": ["Web Development", "MERN", "Internship", "Software Engineering"],
+  "metadata": {
+    "contactEmail": "hr@techvision.com",
+    "supervisor": "Mr. Rajesh Kulkarni",
+    "workHours": "10am - 6pm",
+    "officeDays": "Mon-Fri"
+  }
+}
+
+
+}
